@@ -1,0 +1,50 @@
+{% extends 'layout.html' %} {% block body %}
+
+
+<div class="page-container">
+    <div class="page-header">
+        <h2 class="page-title gradient-text">Crop Disease Detection</h2>
+        <p class="page-subtitle">Upload an image of your plant leaf to identify potential diseases.</p>
+    </div>
+
+    <div class="glass-card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+         <form class="form-signin" method=post enctype=multipart/form-data>
+            
+            <div style="margin-bottom: 30px;">
+                <label for="inputfile" class="btn-modern" style="background: linear-gradient(135deg, #4f46e5, #06b6d4); cursor: pointer; display: inline-block;">
+                    <i class="fa fa-cloud-upload"></i> Choose Image
+                </label>
+                <input type="file" name="file" id="inputfile" onchange="preview_image(event)" style="display: none;" required>
+                <br><small class="text-muted" id="file-name">No file chosen</small>
+            </div>
+
+            <div style="margin-bottom: 30px; min-height: 200px; background: #f9fafb; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 2px dashed #e5e7eb;">
+                <img id="output-image" style="max-width: 100%; max-height: 300px; border-radius: 12px; display: none;" />
+                <span id="placeholder-text" style="color: #9ca3af;">Preview will appear here</span>
+            </div>
+
+            <button class="btn-modern" type="submit" style="min-width: 200px;">Analyze Image</button>
+          </form>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+  function preview_image(event) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var output = document.getElementById('output-image');
+      var placeholder = document.getElementById('placeholder-text');
+      output.src = reader.result;
+      output.style.display = 'block';
+      placeholder.style.display = 'none';
+    }
+    reader.readAsDataURL(event.target.files[0]);
+    
+    // Show file name
+    var fileName = event.target.files[0].name;
+    document.getElementById('file-name').innerText = fileName;
+  }
+</script>
+
+{% endblock %}

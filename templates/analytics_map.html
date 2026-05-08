@@ -1,0 +1,327 @@
+{% extends 'layout.html' %} {% block body %}
+<style>
+  /* Global Intelligence - Command Center Styles */
+  .map-container {
+    position: relative;
+    height: calc(100vh - 70px);
+    /* Adjust based on navbar height */
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    overflow: hidden;
+    background: #0d1117;
+  }
+
+  #map {
+    height: 100%;
+    width: 100%;
+    z-index: 1;
+  }
+
+  /* Floating Header */
+  .command-header {
+    position: absolute;
+    top: 20px;
+    left: 60px;
+    z-index: 1000;
+    background: rgba(13, 17, 23, 0.6);
+    /* More transparent */
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    padding: 15px 25px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Subtle white border */
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    color: #fff;
+    max-width: 400px;
+  }
+
+  .command-header h1 {
+    font-size: 1.5rem;
+    margin: 0;
+    font-weight: 700;
+    background: linear-gradient(90deg, #388bfd, #2f81f7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+
+  .command-header p {
+    margin: 5px 0 0;
+    font-size: 0.85rem;
+    color: #8b949e;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-top: 8px;
+    background: rgba(46, 160, 67, 0.2);
+    color: #3fb950;
+    border: 1px solid rgba(46, 160, 67, 0.4);
+  }
+
+  /* Intelligence Sidebar (Right Panel) */
+  .intelligence-sidebar {
+    position: absolute;
+    top: 0;
+    right: -450px;
+    /* Hidden by default */
+    width: 400px;
+    height: 100%;
+    background: rgba(22, 27, 34, 0.95);
+    backdrop-filter: blur(15px);
+    z-index: 1001;
+    border-left: 1px solid rgba(48, 54, 61, 0.8);
+    transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .intelligence-sidebar.active {
+    right: 0;
+  }
+
+  .sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(48, 54, 61, 0.8);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sidebar-title {
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .close-sidebar {
+    background: none;
+    border: none;
+    color: #8b949e;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: color 0.2s;
+  }
+
+  .close-sidebar:hover {
+    color: #fff;
+  }
+
+  .sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    color: #c9d1d9;
+  }
+
+  /* Section Styles within Sidebar */
+  .insight-section {
+    margin-bottom: 25px;
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    color: #8b949e;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 5px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .stat-card {
+    background: rgba(48, 54, 61, 0.4);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(110, 118, 129, 0.2);
+    transition: transform 0.2s;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    background: rgba(48, 54, 61, 0.6);
+    border-color: #58a6ff;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: #8b949e;
+  }
+
+  /* Yield Prediction Box */
+  .yield-prediction {
+    background: linear-gradient(135deg,
+        rgba(31, 111, 235, 0.1),
+        rgba(31, 111, 235, 0.05));
+    border: 1px solid rgba(56, 139, 253, 0.3);
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .yield-prediction::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: #388bfd;
+  }
+
+  /* AI Text Advice */
+  .ai-advisory-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #c9d1d9;
+    margin-top: 10px;
+    padding: 15px;
+    background: rgba(22, 27, 34, 0.5);
+    border-radius: 8px;
+    border-left: 3px solid #bc8cff;
+    /* Purple for AI */
+  }
+
+  .loading-pulse {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #58a6ff;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+    margin-right: 8px;
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(88, 166, 255, 0.7);
+    }
+
+    70% {
+      transform: scale(1);
+      box-shadow: 0 0 0 10px rgba(88, 166, 255, 0);
+    }
+
+    100% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(88, 166, 255, 0);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Leaflet customization */
+  .leaflet-popup-content-wrapper {
+    background: rgba(13, 17, 23, 0.9);
+    color: #fff;
+    border-radius: 8px;
+    border: 1px solid #30363d;
+  }
+
+  .leaflet-popup-tip {
+    background: rgba(13, 17, 23, 0.9);
+  }
+</style>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+<div class="map-container">
+  <!-- Floating Header -->
+  <div class="command-header notranslate" translate="no">
+    <h1>Global Intelligence</h1>
+    <p>Interactive Agricultural Prediction & Risk Analytics</p>
+    <div class="status-badge">
+      <span class="loading-pulse"></span> Systems Online | Simulated AI Mode
+    </div>
+  </div>
+
+  <!-- The Map -->
+  <div id="map" class="notranslate" translate="no"></div>
+
+  <!-- Right Sidebar -->
+  <div class="intelligence-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">
+        <span id="sidebar-region-name">Select Region</span>
+      </div>
+      <button class="close-sidebar" onclick="toggleSidebar(false)">×</button>
+    </div>
+
+    <div class="sidebar-content" id="sidebar-content">
+      <!-- Content will be injected by map_logic.js -->
+      <div style="text-align: center; margin-top: 50px; color: #8b949e">
+        <i class="fa fa-globe fa-3x" style="margin-bottom: 15px; opacity: 0.5"></i>
+        <p>
+          Click on any country or region to initialize AI Analysis and generate
+          agricultural insights.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<!-- Logic Script -->
+<script src="{{ url_for('static', filename='scripts/map_logic.js') }}"></script>
+
+<script>
+  // Initialize map immediately
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof initMap === "function") {
+      // Pass the URL for the GeoJSON data
+      initMap(
+        "{{ url_for('static', filename='data/world.geo.json/countries.geo.json') }}",
+      );
+    }
+  });
+
+  function toggleSidebar(show) {
+    const sidebar = document.getElementById("sidebar");
+    if (show) sidebar.classList.add("active");
+    else sidebar.classList.remove("active");
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,910 @@
+{% extends 'layout.html' %} {% block body %}
+
+<style>
+  html body {
+    background-color: rgb(206, 206, 228);
+  }
+
+  .weather-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+  }
+
+  .weather-content-wrapper {
+    position: relative;
+  }
+
+  .weather-header {
+    text-align: center;
+    margin: 30px 0;
+    color: #323648;
+  }
+
+  .weather-header h2 {
+    font-size: 2.5em;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .location-info {
+    font-size: 1.2em;
+    color: #707579;
+    margin-bottom: 30px;
+  }
+
+  .forecast-table {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+    margin-bottom: 40px;
+    width: 100%;
+  }
+
+  .forecast-table table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+  }
+
+  .forecast-table thead {
+    background: #009f4d;
+    color: #fff;
+  }
+
+  .forecast-table th {
+    padding: 15px;
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: 1px;
+    white-space: normal;
+    /* Allow wrapping in headers */
+    vertical-align: middle;
+  }
+
+  .forecast-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e0e0e0;
+    text-align: center;
+    white-space: nowrap;
+    /* Keep data on one line to prevent weird breaks */
+  }
+
+  .forecast-table tbody tr:hover {
+    background: #f8f9fa;
+  }
+
+  .risk-high {
+    background-color: #ffebee !important;
+    border-left: 4px solid #f44336;
+  }
+
+  .risk-medium {
+    background-color: #fff3e0 !important;
+    border-left: 4px solid #ff9800;
+  }
+
+  .risk-low {
+    background-color: #e8f5e9 !important;
+    border-left: 4px solid #4caf50;
+  }
+
+  .risk-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+
+  .risk-indicator.high {
+    background-color: #f44336;
+  }
+
+  .risk-indicator.medium {
+    background-color: #ff9800;
+  }
+
+  .risk-indicator.low {
+    background-color: #4caf50;
+  }
+
+  .chart-container {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    margin-bottom: 40px;
+    text-align: center;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .chart-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .chart-container h3 {
+    margin-bottom: 20px;
+    color: #323648;
+    font-weight: 600;
+  }
+
+  .advisory-section {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    margin-bottom: 40px;
+    width: 100%;
+  }
+
+  .advisory-section h3 {
+    color: #009f4d;
+    font-size: 1.8em;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    border-bottom: 2px solid #009f4d;
+    padding-bottom: 10px;
+  }
+
+  .advisory-day {
+    margin-bottom: 25px;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 4px solid #009f4d;
+    background: #f8f9fa;
+  }
+
+  .advisory-day-header {
+    font-weight: 600;
+    font-size: 1.1em;
+    color: #323648;
+    margin-bottom: 10px;
+  }
+
+  .advisory-text {
+    color: #707579;
+    line-height: 1.8;
+    margin-bottom: 8px;
+  }
+
+  .risk-tags {
+    margin-top: 10px;
+  }
+
+  .risk-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    margin: 3px;
+    border-radius: 3px;
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+
+  .risk-tag.high-risk {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+
+  .risk-tag.medium-risk {
+    background-color: #fff3e0;
+    color: #e65100;
+  }
+
+  .risk-tag.low-risk {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  .error-message {
+    background: #ffebee;
+    color: #c62828;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    margin: 30px auto;
+    max-width: 600px;
+    font-size: 1.1em;
+  }
+
+  .today-weather-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 25px;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 40px;
+    width: 100%;
+  }
+
+  .today-weather-card::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle,
+        rgba(255, 255, 255, 0.1) 0%,
+        transparent 70%);
+    pointer-events: none;
+  }
+
+  .today-card-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .today-card-left {
+    flex: 1;
+  }
+
+  .today-card-right {
+    text-align: right;
+  }
+
+  .today-card-title {
+    font-size: 0.9em;
+    opacity: 0.9;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .today-card-temp {
+    font-size: 3em;
+    font-weight: 700;
+    margin: 10px 0;
+    line-height: 1;
+  }
+
+  .today-card-condition {
+    font-size: 1.1em;
+    opacity: 0.95;
+    margin-top: 5px;
+  }
+
+  .today-card-details {
+    margin-top: 15px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .today-card-detail-item {
+    font-size: 0.9em;
+    opacity: 0.9;
+  }
+
+  .today-card-detail-label {
+    font-size: 0.8em;
+    opacity: 0.7;
+    margin-bottom: 3px;
+  }
+
+  .today-card-icon {
+    font-size: 5em;
+    line-height: 1;
+    opacity: 0.9;
+  }
+
+  @media (min-width: 992px) {
+    .today-weather-card {
+      /* Reverted to standard flow to prevent overlap */
+      position: relative;
+      width: 100%;
+      margin-bottom: 30px;
+    }
+
+    .weather-content-wrapper {
+      margin-right: 0;
+      padding-right: 0;
+    }
+
+    .charts-row {
+      margin-right: 0;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .today-weather-card {
+      width: 100%;
+      right: auto;
+    }
+
+    .weather-content-wrapper {
+      margin-right: 0;
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .today-weather-card {
+      position: relative;
+      width: 100%;
+      margin-bottom: 30px;
+    }
+  }
+
+  .crop-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .crop-tab {
+    padding: 10px 20px;
+    background: #e0e0e0;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  .crop-tab.active {
+    background: #009f4d;
+    color: #fff;
+  }
+
+  .crop-tab:hover {
+    background: #007a3d;
+    color: #fff;
+  }
+
+  .crop-advisory {
+    display: none;
+  }
+
+  .crop-advisory.active {
+    display: block;
+  }
+</style>
+
+<div class="weather-container">
+  <div class="weather-header">
+    <h2>🌤️ Weather Forecast & Smart Advisory</h2>
+    {% if location %}
+    <div class="location-info">
+      <strong>Location:</strong> {{ location }} (Lat: 9.37, Lon: 78.83)
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- AI-Advise Section -->
+  {% if ai_advice %}
+  <style>
+    .ai-advice-container {
+      margin-bottom: 30px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      border-left: 5px solid #8e44ad;
+      text-align: left;
+      width: 100%;
+    }
+
+    .ai-advice-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      color: #8e44ad;
+    }
+
+    .ai-advice-icon {
+      font-size: 24px;
+      margin-right: 10px;
+    }
+
+    .ai-advice-title {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    .ai-headline {
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .ai-explanation {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .ai-steps {
+      background: #fdf8ff;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .ai-steps h5 {
+      font-size: 1rem;
+      color: #8e44ad;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .ai-steps ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .ai-steps li {
+      margin-bottom: 5px;
+      color: #444;
+    }
+
+    .ai-warning {
+      margin-top: 15px;
+      color: #c0392b;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+  </style>
+  <div class="ai-advice-container">
+    <!-- AI-Advise Section (Premium Design) -->
+
+    <style>
+      /* Premium AI Card Design - Glassmorphism & Gradient */
+      .ai-premium-container {
+        margin-bottom: 40px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        padding: 0;
+        box-shadow: 0 10px 40px rgba(142, 68, 173, 0.15);
+        border: 1px solid rgba(142, 68, 173, 0.1);
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.3s ease;
+      }
+
+      .ai-premium-container:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 50px rgba(142, 68, 173, 0.2);
+      }
+
+      /* Header Section */
+      .ai-premium-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .ai-brand {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: white;
+      }
+
+      .ai-icon-large {
+        font-size: 28px;
+        background: rgba(255, 255, 255, 0.2);
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        backdrop-filter: blur(5px);
+      }
+
+      .ai-title-text {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .ai-title-main {
+        font-weight: 700;
+        font-size: 1.2rem;
+        letter-spacing: 0.5px;
+      }
+
+      .ai-title-sub {
+        font-size: 0.8rem;
+        opacity: 0.9;
+        font-weight: 400;
+      }
+
+      /* Content Body */
+      .ai-content-body {
+        padding: 30px;
+      }
+
+      .ai-headline-premium {
+        font-size: 1.4rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+      }
+
+      .ai-explanation-premium {
+        font-size: 1.05rem;
+        color: #555;
+        line-height: 1.7;
+        margin-bottom: 25px;
+        padding-left: 15px;
+        border-left: 4px solid #764ba2;
+      }
+
+      /* Action Steps Grid */
+      .ai-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .ai-action-card {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-radius: 12px;
+        border: 1px solid #eee;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        transition: all 0.2s ease;
+      }
+
+      .ai-action-card:hover {
+        background: white;
+        border-color: #764ba2;
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .ai-step-number {
+        background: #764ba2;
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: bold;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .ai-step-text {
+        color: #444;
+        font-size: 0.95rem;
+        font-weight: 500;
+      }
+
+      /* Warning Section */
+      .ai-warning-premium {
+        background: #fff5f5;
+        border-radius: 10px;
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border: 1px solid #feb2b2;
+        color: #c0392b;
+      }
+
+      .war-icon {
+        font-size: 20px;
+      }
+    </style>
+
+    <div class="ai-premium-container">
+      <!-- Header -->
+      <div class="ai-premium-header">
+        <div class="ai-brand">
+          <div class="ai-icon-large">🤖</div>
+          <div class="ai-title-text">
+            <span class="ai-title-main">AI-Advise Intelligence</span>
+            <span class="ai-title-sub">Powered by OpenAI Logic Layer</span>
+          </div>
+        </div>
+        <!-- Local Translate Toggle -->
+        <button onclick="toggleAppLanguage()" class="btn btn-sm btn-light"
+          style="border-radius: 20px; font-weight: 700; color: #764ba2">
+          {{ 'தமிழ் (TA)' if session.get('language') == 'en' else 'ENGLISH (EN)'
+          }}
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="ai-content-body">
+        <div class="ai-headline-premium">{{ ai_advice.headline }}</div>
+
+        <div class="ai-explanation-premium">{{ ai_advice.explanation }}</div>
+
+        {% if ai_advice.action_steps %}
+        <h5 style="
+            color: #444;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+          ">
+          Recommended Actions
+        </h5>
+        <div class="ai-actions-grid">
+          {% for step in ai_advice.action_steps %}
+          <div class="ai-action-card">
+            <div class="ai-step-number">{{ loop.index }}</div>
+            <div class="ai-step-text">{{ step }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %} {% if ai_advice.warnings %}
+        <div class="ai-warning-premium">
+          <span class="war-icon">⚠️</span>
+          <span><strong>Safety Note:</strong> {{ ai_advice.warnings }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %} {% if error %}
+    <div class="error-message"><strong>Error:</strong> {{ error }}</div>
+    {% elif forecast_data %}
+
+    <div class="weather-content-wrapper">
+      <!-- Today Weather Card -->
+      {% if today_data %}
+      <div class="today-weather-card">
+        <div class="today-card-content">
+          <div class="today-card-left">
+            <div class="today-card-title">
+              Today - {{ today_data.day_name }}
+            </div>
+            <div class="today-card-temp">{{ today_data.temp_max }}°</div>
+            <div class="today-card-condition">{{ today_data.condition }}</div>
+            <div class="today-card-details">
+              <div class="today-card-detail-item">
+                <div class="today-card-detail-label">Humidity</div>
+                <div>{{ today_data.humidity_avg }}%</div>
+              </div>
+              <div class="today-card-detail-item">
+                <div class="today-card-detail-label">Wind</div>
+                <div>{{ today_data.wind_speed_avg }} km/h</div>
+              </div>
+              <div class="today-card-detail-item">
+                <div class="today-card-detail-label">Rain</div>
+                <div>{{ today_data.precipitation }} mm</div>
+              </div>
+            </div>
+          </div>
+          <div class="today-card-right">
+            <div class="today-card-icon">{{ today_data.icon }}</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Charts Section -->
+      <div class="row charts-row" style="margin: 0">
+        {% if temp_chart %}
+        <div class="col-12" style="padding: 0 15px; margin-bottom: 0">
+          <div class="chart-container">
+            <h3>Temperature Forecast</h3>
+            <img src="data:image/png;base64,{{ temp_chart }}" alt="Temperature Chart" />
+          </div>
+        </div>
+        {% endif %} {% if precip_chart %}
+        <div class="col-12" style="padding: 0 15px; margin-bottom: 0">
+          <div class="chart-container">
+            <h3>Precipitation & Wind Forecast</h3>
+            <img src="data:image/png;base64,{{ precip_chart }}" alt="Precipitation Chart" />
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Forecast Table -->
+      <div class="forecast-table" style="overflow-x: auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Day</th>
+              <th>Max Temp (°C)</th>
+              <th>Min Temp (°C)</th>
+              <th>Precipitation (mm)</th>
+              <th>Humidity (%)</th>
+              <th>Wind Speed (km/h)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for day in forecast_data %}
+            <tr>
+              <td><strong>{{ day.date }}</strong></td>
+              <td>{{ day.day_name }}</td>
+              <td>{{ day.temp_max }}</td>
+              <td>{{ day.temp_min }}</td>
+              <td>{{ day.precipitation }}</td>
+              <td>{{ day.humidity_avg }}</td>
+              <td>{{ day.wind_speed_avg }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Crop Advisories Section -->
+      <div class="advisory-section">
+        <h3>🌾 Crop-Specific Smart Advisories</h3>
+        <p style="color: #707579; margin-bottom: 20px">
+          Get personalized recommendations for Paddy, Groundnut, and Cotton
+          based on weather conditions.
+        </p>
+
+        <!-- Crop Tabs -->
+        <div class="crop-tabs">
+          <button class="crop-tab active" onclick="showCropAdvisory('Paddy')">
+            🌾 Paddy (Rice)
+          </button>
+          <button class="crop-tab" onclick="showCropAdvisory('Groundnut')">
+            🥜 Groundnut
+          </button>
+          <button class="crop-tab" onclick="showCropAdvisory('Cotton')">
+            🌿 Cotton
+          </button>
+        </div>
+
+        <!-- Paddy Advisories -->
+        {% if advisories_data and advisories_data.Paddy %}
+        <div id="Paddy" class="crop-advisory active">
+          <h4 style="color: #009f4d; margin-bottom: 15px">
+            🌾 Paddy (Rice) Advisory
+          </h4>
+          {% for advisory in advisories_data.Paddy %}
+          <div class="advisory-day risk-{{ advisory.risk_level }}">
+            <div class="advisory-day-header">
+              <span class="risk-indicator {{ advisory.risk_level }}"></span>
+              <strong>{{ advisory.date }}</strong> -
+              <span style="text-transform: capitalize">{{ advisory.risk_level }} Risk</span>
+            </div>
+            <div class="advisory-text">{{ advisory.advisory_text }}</div>
+            {% if advisory.risk_tags %}
+            <div class="risk-tags">
+              {% for tag in advisory.risk_tags.split(', ') %}
+              <span class="risk-tag {{ tag }}">{{ tag.replace('-', ' ').title() }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Groundnut Advisories -->
+        {% if advisories_data and advisories_data.Groundnut %}
+        <div id="Groundnut" class="crop-advisory">
+          <h4 style="color: #009f4d; margin-bottom: 15px">
+            🥜 Groundnut Advisory
+          </h4>
+          {% for advisory in advisories_data.Groundnut %}
+          <div class="advisory-day risk-{{ advisory.risk_level }}">
+            <div class="advisory-day-header">
+              <span class="risk-indicator {{ advisory.risk_level }}"></span>
+              <strong>{{ advisory.date }}</strong> -
+              <span style="text-transform: capitalize">{{ advisory.risk_level }} Risk</span>
+            </div>
+            <div class="advisory-text">{{ advisory.advisory_text }}</div>
+            {% if advisory.risk_tags %}
+            <div class="risk-tags">
+              {% for tag in advisory.risk_tags.split(', ') %}
+              <span class="risk-tag {{ tag }}">{{ tag.replace('-', ' ').title() }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Cotton Advisories -->
+        {% if advisories_data and advisories_data.Cotton %}
+        <div id="Cotton" class="crop-advisory">
+          <h4 style="color: #009f4d; margin-bottom: 15px">
+            🌿 Cotton Advisory
+          </h4>
+          {% for advisory in advisories_data.Cotton %}
+          <div class="advisory-day risk-{{ advisory.risk_level }}">
+            <div class="advisory-day-header">
+              <span class="risk-indicator {{ advisory.risk_level }}"></span>
+              <strong>{{ advisory.date }}</strong> -
+              <span style="text-transform: capitalize">{{ advisory.risk_level }} Risk</span>
+            </div>
+            <div class="advisory-text">{{ advisory.advisory_text }}</div>
+            {% if advisory.risk_tags %}
+            <div class="risk-tags">
+              {% for tag in advisory.risk_tags.split(', ') %}
+              <span class="risk-tag {{ tag }}">{{ tag.replace('-', ' ').title() }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% else %}
+    <div class="error-message">
+      No weather data available. Please try again later.
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    // Add event listeners to crop tabs
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".crop-tab").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          // Logic handled by onclick attribute, but adding active class logic here
+          // Note: onclick="showCropAdvisory" is not defined?
+          // Ah, the original code had inline onclick but the script below redid the logic.
+          // Let's preserve the tab switching logic but adapt it for translated text.
+
+          const cropText = this.textContent.trim();
+          let cropName = "";
+
+          if (cropText.includes("Paddy")) cropName = "Paddy";
+          else if (cropText.includes("Groundnut")) cropName = "Groundnut";
+          else if (cropText.includes("Cotton")) cropName = "Cotton";
+
+          // Hide all advisories
+          document.querySelectorAll(".crop-advisory").forEach((div) => {
+            div.classList.remove("active");
+          });
+
+          // Remove active class from all tabs
+          document.querySelectorAll(".crop-tab").forEach((b) => {
+            b.classList.remove("active");
+          });
+
+          // Show selected advisory
+          if (cropName) {
+            const advisoryDiv = document.getElementById(cropName);
+            if (advisoryDiv) {
+              advisoryDiv.classList.add("active");
+            }
+          }
+
+          // Add active class to clicked tab
+          this.classList.add("active");
+        });
+      });
+    });
+  </script>
+
+  {% endblock %}
+</div>

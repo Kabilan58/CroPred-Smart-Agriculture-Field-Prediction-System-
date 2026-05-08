@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>{{ title }}</title>
+	<link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/animation.css') }}">
+
+	<!-- for-mobile-apps -->
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta charset="utf-8">
+	<meta name="keywords"
+		content="Agro Harvest Responsive web template, Bootstrap Web Templates, Flat Web Templates, Android Compatible web template, 
+Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, SonyEricsson, Motorola web design" />
+
+	<!-- css files -->
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
+		integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+	<link href="{{ url_for('static', filename='css/bootstrap.css') }}" rel='stylesheet' type='text/css' />
+	<link href="{{ url_for('static', filename='css/style.css') }}" rel='stylesheet' type='text/css' />
+	<link href="{{ url_for('static', filename='css/font-awesome.min.css') }}" rel="stylesheet">
+	<!-- //css files -->
+	<!-- <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png?') }}"> -->
+
+	<script type="text/JavaScript" src="{{ url_for('static', filename='scripts/cities.js') }}"></script>
+
+	<!-- google fonts -->
+	<link href="//fonts.googleapis.com/css?family=Thasadith:400,400i,700,700i&amp;subset=latin-ext,thai,vietnamese"
+		rel="stylesheet">
+	<!-- //google fonts -->
+
+	<link href="{{ url_for('static', filename='css/modern-theme.css') }}" rel="stylesheet" type="text/css" />
+	
+	<style>
+		/* Removed aggressive root font scaling to prevent zoomed-in look */
+		html, body {
+			font-size: 16px;
+			overflow-x: hidden; /* Prevent horizontal scroll */
+			width: 100%;
+		}
+	</style>
+	<script>
+		addEventListener("load", function () {
+			setTimeout(hideURLbar, 0);
+		}, false);
+
+		function hideURLbar() {
+			window.scrollTo(0, 1);
+		}
+
+	</script>
+
+	<style>
+		header {
+			background-color: rgba(30, 30, 30, 1);
+			margin-top: 0rem;
+			display: block;
+		}
+
+		/* ========== MODERN NAVBAR STYLES ========== */
+		.modern-navbar {
+			position: sticky;
+			top: 0;
+			width: 100%;
+			background: linear-gradient(135deg, #203335ff 0%, #27436dff 100%);
+			backdrop-filter: blur(20px);
+			-webkit-backdrop-filter: blur(20px);
+			box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+			z-index: 1000;
+			padding: 0;
+			transition: all 0.3s ease;
+		}
+
+		.nav-container {
+			max-width: 1400px;
+			margin: 0 auto;
+			padding: 0 20px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			height: 70px;
+		}
+
+		/* Modern Brand/Logo */
+		.modern-brand {
+			text-decoration: none;
+			display: flex;
+			align-items: center;
+			transition: transform 0.3s ease;
+		}
+
+		.modern-brand:hover {
+			transform: scale(1.05);
+		}
+
+		.brand-wrapper {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+
+		.brand-logo {
+			width: 50px;
+			height: 50px;
+			object-fit: contain;
+			filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+			transition: transform 0.3s ease;
+		}
+
+		.modern-brand:hover .brand-logo {
+			transform: rotate(5deg) scale(1.1);
+		}
+
+		.brand-text {
+			font-size: 1.5rem;
+			font-weight: 800;
+			color: #ffffff;
+			letter-spacing: 1px;
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+		}
+
+		/* Modern Hamburger Toggle */
+		.modern-toggle {
+			display: none;
+			flex-direction: column;
+			justify-content: space-around;
+			width: 30px;
+			height: 30px;
+			background: transparent;
+			border: none;
+			cursor: pointer;
+			padding: 0;
+			z-index: 1001;
+			position: relative;
+		}
+
+		.toggle-line {
+			width: 100%;
+			height: 3px;
+			background: #ffffff;
+			border-radius: 3px;
+			transition: all 0.3s ease;
+			transform-origin: center;
+		}
+
+		.modern-toggle.active .toggle-line:nth-child(1) {
+			transform: rotate(45deg) translate(8px, 8px);
+		}
+
+		.modern-toggle.active .toggle-line:nth-child(2) {
+			opacity: 0;
+			transform: translateX(-20px);
+		}
+
+		.modern-toggle.active .toggle-line:nth-child(3) {
+			transform: rotate(-45deg) translate(8px, -8px);
+		}
+
+		/* Quick Actions Menu */
+		.quick-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex: 1;
+			justify-content: flex-end;
+		}
+
+		.quick-action-item {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			padding: 10px 16px;
+			text-decoration: none;
+			border-radius: 12px;
+			background: rgba(255, 255, 255, 0.1);
+			backdrop-filter: blur(10px);
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			position: relative;
+			overflow: hidden;
+			min-width: 80px;
+			cursor: pointer;
+		}
+
+		.quick-action-item::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+			transition: left 0.5s ease;
+		}
+
+		.quick-action-item:hover::before {
+			left: 100%;
+		}
+
+		.quick-action-item:hover {
+			background: rgba(255, 255, 255, 0.2);
+			transform: translateY(-3px);
+			box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+		}
+
+		.quick-action-item.active {
+			background: rgba(255, 255, 255, 0.25);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		}
+
+		.action-icon {
+			font-size: 24px;
+			margin-bottom: 4px;
+			transition: transform 0.3s ease;
+		}
+
+		.quick-action-item:hover .action-icon {
+			transform: scale(1.2) rotate(5deg);
+		}
+
+		.action-label {
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: #ffffff;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+			white-space: nowrap;
+		}
+
+		/* Mobile Responsive */
+		@media (max-width: 991px) {
+			.modern-toggle {
+				display: flex;
+			}
+
+			.quick-actions {
+				position: fixed;
+				top: 70px;
+				left: 0;
+				width: 100%;
+				background: linear-gradient(135deg, rgba(73, 112, 87, 0.98) 0%, rgba(140, 190, 159, 0.98) 100%);
+				backdrop-filter: blur(20px);
+				flex-direction: column;
+				padding: 20px;
+				gap: 12px;
+				box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+				transform: translateY(-100%);
+				opacity: 0;
+				visibility: hidden;
+				transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+				max-height: calc(100vh - 70px);
+				overflow-y: auto;
+			}
+
+			.quick-actions.active {
+				transform: translateY(0);
+				opacity: 1;
+				visibility: visible;
+			}
+
+			.quick-action-item {
+				width: 100%;
+				flex-direction: row;
+				justify-content: flex-start;
+				padding: 16px 20px;
+				min-width: auto;
+				gap: 16px;
+			}
+
+			.action-icon {
+				font-size: 28px;
+				margin-bottom: 0;
+			}
+
+			.action-label {
+				font-size: 1rem;
+			}
+
+			.brand-text {
+				font-size: 1.3rem;
+			}
+		}
+
+		@media (max-width: 576px) {
+			.nav-container {
+				padding: 0 15px;
+				height: 65px;
+			}
+
+			.brand-logo {
+				width: 40px;
+				height: 40px;
+			}
+
+			.brand-text {
+				font-size: 1.1rem;
+			}
+
+			.quick-actions {
+				top: 65px;
+			}
+		}
+
+		/* Active state based on current page */
+		.quick-action-item[data-module="home"].active,
+		.quick-action-item[data-module="crop"].active,
+		.quick-action-item[data-module="fertilizer"].active,
+		.quick-action-item[data-module="disease"].active,
+		.quick-action-item[data-module="weather"].active,
+		.quick-action-item[data-module="irrigation"].active {
+			background: rgba(255, 255, 255, 0.3);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+		}
+
+		/* ========== MODERN FOOTER STYLES ========== */
+		.modern-footer {
+			background: linear-gradient(135deg, #27436dff 0%, #203335ff 100%);
+			color: #ffffff;
+			padding: 30px 0;
+			margin-top: 40px;
+			border-top: 1px solid rgba(255, 255, 255, 0.1);
+		}
+
+		.footer-container {
+			max-width: 1400px;
+			margin: 0 auto;
+			padding: 0 20px;
+			text-align: center;
+		}
+
+		.footer-logo {
+			margin: 0 0 15px 0;
+			font-size: 1.8rem;
+			font-weight: 800;
+		}
+
+		.footer-logo a {
+			color: #16a34a;
+			text-decoration: none;
+			transition: color 0.3s ease;
+		}
+
+		.footer-logo a:hover {
+			color: #22c55e;
+		}
+
+		.footer-content {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		.footer-tagline {
+			margin: 0;
+			font-size: 0.95rem;
+			color: #d1d5db;
+			font-weight: 500;
+		}
+
+		.footer-copyright {
+			margin: 0;
+			font-size: 0.85rem;
+			color: #9ca3af;
+		}
+
+		@media (max-width: 576px) {
+			.modern-footer {
+				padding: 25px 0;
+			}
+
+			.footer-logo {
+				font-size: 1.5rem;
+				margin-bottom: 12px;
+			}
+
+			.footer-tagline {
+				font-size: 0.9rem;
+			}
+
+			.footer-copyright {
+				font-size: 0.8rem;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<!-- ✅ STARTUP OVERLAY -->
+	  <div id="startup-overlay" class="startup-overlay">
+
+		<div class="robot-entry-wrapper">
+
+		  <!-- ✅ Rolling-in container -->
+		  <div id="robot-motion" class="robot-motion">
+
+			<!-- ✅ Leaf Glow -->
+			<div class="leaf-glow"></div>
+
+			<!-- ✅ Leaf Sparkle -->
+			<div class="leaf-sparkle"></div>
+
+			<!-- ✅ Robot Video -->
+			<video id="robot-video" class="robot-video" autoplay muted playsinline>
+				<source src="{{ url_for('static', filename='animations/bot.webm') }}" type="video/webm">
+			</video>
+
+			<!-- ✅ Speech bubble -->
+			<div class="speech-bubble"> 👋 Hi there </div>
+		  </div>
+
+		  <!-- ✅ Text -->
+		  <h1 class="welcome-text">Welcome to Smart Agriculture</h1>
+		  <p class="subtitle-text">Preparing your smart field insights...</p>
+
+		  <!-- ✅ Progress bar -->
+		  <div class="progress-wrapper">
+			<div class="progress-track">
+			  <div class="progress-bar" id="progress-bar"></div>
+			</div>
+			<div class="progress-label" id="progress-label">0%</div>
+		  </div>
+		</div>
+
+		<!-- ✅ Fade-to-white -->
+		<div id="fade-layer" class="fade-layer"></div>
+	  </div>
+
+	  <!-- ✅ MAIN CONTENT -->
+	  <div id="main-content" style="display:none;">
+
+	<!-- Modern Navigation -->
+	<nav class="modern-navbar">
+		<div class="nav-container">
+			<!-- Modern Logo/Brand -->
+			<a class="modern-brand" href="{{ url_for('home') }}">
+				<div class="brand-wrapper">
+					<img src="{{ url_for('static', filename='logo/lo.png') }}" alt="CroPred" class="brand-logo">
+					<span class="brand-text">CroPred</span>
+				</div>
+			</a>
+
+			<!-- Modern Hamburger Toggle -->
+			<button class="modern-toggle" type="button" id="navToggle" aria-label="Toggle navigation">
+				<span class="toggle-line"></span>
+				<span class="toggle-line"></span>
+				<span class="toggle-line"></span>
+			</button>
+
+			<!-- Quick Actions Menu -->
+			<div class="quick-actions" id="quickActions">
+				<a href="{{ url_for('home') }}" class="quick-action-item" data-module="home">
+					<div class="action-icon">⛺</div>
+					<span class="action-label">Home</span>
+				</a>
+				<a href="{{ url_for('crop_recommend') }}" class="quick-action-item" data-module="crop">
+					<div class="action-icon">🌾</div>
+					<span class="action-label">Crop</span>
+				</a>
+				<a href="{{ url_for('fertilizer_recommendation') }}" class="quick-action-item" data-module="fertilizer">
+					<div class="action-icon">🌱</div>
+					<span class="action-label">Fertilizer</span>
+				</a>
+				<a href="{{ url_for('disease_prediction') }}" class="quick-action-item" data-module="disease">
+					<div class="action-icon">🔬</div>
+					<span class="action-label">Disease</span>
+				</a>
+				<a href="{{ url_for('weather_forecast') }}" class="quick-action-item" data-module="weather">
+					<div class="action-icon">🌤️</div>
+					<span class="action-label">Weather</span>
+				</a>
+				<a href="{{ url_for('irrigation_planner') }}" class="quick-action-item" data-module="irrigation">
+					<div class="action-icon">💧</div>
+					<span class="action-label">Irrigation</span>
+				</a>
+				<a href="{{ url_for('open_ideas') }}" class="quick-action-item" data-module="ideas">
+					<div class="action-icon">💡</div>
+					<span class="action-label">Open Ideas</span>
+				</a>
+			</div>
+		</div>
+	</nav>
+
+	{% block body %} {% endblock %}
+
+	<!-- footer -->
+	<footer class="modern-footer">
+		<div class="footer-container">
+			<!-- logo -->
+			<h2 class="footer-logo">
+				<a href="{{ url_for('home') }}">CroPred</a>
+			</h2>
+			<!-- //logo -->
+			<!-- address -->
+			<div class="contact-left-footer mt-4">
+
+
+
+
+
+				<!-- <a href="community.html">Community</a> -->
+				</p>
+			</div>
+			<div class="footer-content">
+				<p class="footer-tagline">Strategic Farming for Maximum Yield</p>
+				<p class="footer-copyright">Made with ML &copy; Copyright 2025 - CroPred</p>
+			</div>
+
+		</div>
+	</footer>
+	<!-- //footer -->
+
+	<!-- move top icon -->
+	<a href="#home" class="move-top text-center"></a>
+	<!-- //move top icon -->
+
+	  </div> <!-- End of main-content -->
+
+	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+		integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+		crossorigin="anonymous"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
+		integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+		crossorigin="anonymous"></script>
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"
+		integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
+		crossorigin="anonymous"></script>
+
+	<script>
+	const API_KEY = "579b464db66ec23bdd000001f1026b61422841d467dd12dedae1f862"; // Replace with your Agmarknet API key
+	const marketPrices = document.getElementById("marketPrices");
+	const priceText = document.getElementById("priceText");
+	const pauseBtn = document.getElementById("pauseBtn");
+	const playBtn = document.getElementById("playBtn");
+
+	// 2️⃣ Fetch live crop prices
+	async function fetchCropPrices() {
+		try {
+			const url = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${API_KEY}&format=json&limit=15`;
+			const res = await fetch(url);
+			const data = await res.json();
+
+			const items = data.records.map(item =>
+				`🌱 ${item.commodity} (${item.market}, ${item.state}) : ₹${item.modal_price}/q`
+			);
+
+			priceText.innerText = items.join("   •   ");
+		} catch (err) {
+			console.error(err);
+			priceText.innerText = "⚠ Unable to load live prices — fallback data";
+		}
+	}
+
+	// Initial fetch and periodic update
+	if (priceText) {
+		fetchCropPrices();
+		setInterval(fetchCropPrices, 20000);
+	}
+
+	// 3️⃣ Pause/Play buttons
+	if (pauseBtn && playBtn && priceText) {
+		pauseBtn.addEventListener("click", () => {
+			priceText.style.animationPlayState = "paused";
+			pauseBtn.style.display = "none";
+			playBtn.style.display = "inline-block";
+		});
+
+		playBtn.addEventListener("click", () => {
+			priceText.style.animationPlayState = "running";
+			playBtn.style.display = "none";
+			pauseBtn.style.display = "inline-block";
+		});
+	}
+	</script>
+	  <script src="{{ url_for('static', filename='scripts/animation.js') }}"></script>
+	  
+	  <!-- Modern Navbar JavaScript -->
+	  <script>
+		document.addEventListener("DOMContentLoaded", function() {
+		  // Toggle menu functionality
+		  const navToggle = document.getElementById('navToggle');
+		  const quickActions = document.getElementById('quickActions');
+		  
+		  if (navToggle && quickActions) {
+			navToggle.addEventListener('click', function() {
+			  navToggle.classList.toggle('active');
+			  quickActions.classList.toggle('active');
+			});
+
+			// Close menu when clicking outside
+			document.addEventListener('click', function(e) {
+			  if (!navToggle.contains(e.target) && !quickActions.contains(e.target)) {
+				navToggle.classList.remove('active');
+				quickActions.classList.remove('active');
+			  }
+			});
+
+			// Close menu when clicking on a link
+			const actionItems = quickActions.querySelectorAll('.quick-action-item');
+			actionItems.forEach(item => {
+			  item.addEventListener('click', function() {
+				setTimeout(() => {
+				  navToggle.classList.remove('active');
+				  quickActions.classList.remove('active');
+				}, 300);
+			  });
+			});
+		  }
+
+		  // Set active state based on current page
+		  const currentPath = window.location.pathname;
+		  const actionItems = document.querySelectorAll('.quick-action-item');
+		  
+		  actionItems.forEach(item => {
+			const href = item.getAttribute('href');
+			const module = item.getAttribute('data-module');
+			
+			// Check if current path matches
+			if (currentPath === href || 
+				(currentPath === '/' && module === 'home') ||
+				(currentPath.includes('crop') && module === 'crop') ||
+				(currentPath.includes('fertilizer') && module === 'fertilizer') ||
+				(currentPath.includes('disease') && module === 'disease') ||
+				(currentPath.includes('weather') && module === 'weather') ||
+				(currentPath.includes('irrigation') && module === 'irrigation')) {
+			  item.classList.add('active');
+			}
+		  });
+
+		  // Navigation tracking for startup animation
+		  const isHomePage = currentPath === '/' || currentPath === '/home' || currentPath.includes('index');
+		  
+		  if (!isHomePage) {
+			// We're on a sub-page, mark all home links
+			const homeLinks = document.querySelectorAll('a[href="/"], a[href="/home"], a[href*="home"]');
+			homeLinks.forEach(link => {
+			  link.addEventListener('click', function(e) {
+				sessionStorage.setItem('navigated_from_subpage', 'true');
+			  });
+			});
+			
+			// Also check modern brand link
+			const brandLink = document.querySelector('.modern-brand');
+			if (brandLink) {
+			  brandLink.addEventListener('click', function() {
+				sessionStorage.setItem('navigated_from_subpage', 'true');
+			  });
+			}
+		  }
+		});
+	  </script>
+</body>
+
+</html>

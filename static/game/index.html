@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Irrigation Timing Challenge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="gameOverlay" class="hidden">
+  <div class="game-card">
+    <h2>🌱 Irrigation Timing Challenge</h2>
+    <p class="subtitle">Click the stressed (red) crop zone</p>
+
+    <div class="grid">
+      <div class='zone'></div><div class='zone'></div><div class='zone'></div><div class='zone'></div><div class='zone'></div><div class='zone'></div><div class='zone'></div><div class='zone'></div><div class='zone'></div>
+    </div>
+
+    <div class="info">
+      <span id="status">Monitoring field…</span>
+      <span id="score">Score: 0</span>
+      <span id="accuracy">Accuracy: 0%</span>
+      <span id="timer">2:00</span>
+    </div>
+
+    <button onclick="closeGame()">Exit</button>
+
+    <small class="license">
+      Based on open-source game by Ania Kubów (MIT License)
+    </small>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

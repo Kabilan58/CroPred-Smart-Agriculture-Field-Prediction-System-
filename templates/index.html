@@ -1,0 +1,691 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<style>
+	/* Modern 2x2 Grid Card Design */
+	.analysis-cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 30px;
+		margin-top: 40px;
+	}
+
+	.bg {
+		background: linear-gradient(135deg, rgba(94, 143, 137, 1) 0%, rgb(197, 212, 235) 100%);
+	}
+
+	.analysis-card {
+		background: linear-gradient(135deg, #ffffffb6 0%, #f8f9faea 100%);
+		border-radius: 20px;
+		overflow: hidden;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+		transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+		position: relative;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.analysis-card:hover {
+		transform: translateY(-10px);
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.card-image-wrapper {
+		position: relative;
+		height: 280px;
+		overflow: hidden;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	}
+
+	.analysis-card:nth-child(1) .card-image-wrapper {
+		background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+	}
+
+	.analysis-card:nth-child(2) .card-image-wrapper {
+		background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+	}
+
+	.analysis-card:nth-child(3) .card-image-wrapper {
+		background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+	}
+
+	.analysis-card:nth-child(4) .card-image-wrapper {
+		background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+	}
+
+	.analysis-card:nth-child(5) .card-image-wrapper {
+		background: linear-gradient(135deg, #6dd5ed 0%, #2193b0 100%);
+	}
+
+	.analysis-card:nth-child(6) .card-image-wrapper {
+		background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+	}
+
+	.analysis-card:nth-child(7) .card-image-wrapper {
+		background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+	}
+
+	.card-image-wrapper img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0.3;
+		transition: transform 0.4s ease;
+	}
+
+	.analysis-card:hover .card-image-wrapper img {
+		transform: scale(1.1);
+	}
+
+	.card-icon {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		font-size: 80px;
+		color: rgba(255, 255, 255, 0.9);
+		z-index: 2;
+	}
+
+	.card-content {
+		padding: 30px;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.card-title {
+		font-size: 28px;
+		font-weight: 700;
+		color: #323648;
+		margin-bottom: 15px;
+		position: relative;
+		padding-bottom: 15px;
+	}
+
+	.card-title::after {
+		content: '';
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 50px;
+		height: 3px;
+		background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+		border-radius: 2px;
+	}
+
+	.analysis-card:nth-child(1) .card-title::after {
+		background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+	}
+
+	.analysis-card:nth-child(2) .card-title::after {
+		background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+	}
+
+	.analysis-card:nth-child(3) .card-title::after {
+		background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+	}
+
+	.analysis-card:nth-child(4) .card-title::after {
+		background: linear-gradient(90deg, #fa709a 0%, #fee140 100%);
+	}
+
+	.analysis-card:nth-child(5) .card-title::after {
+		background: linear-gradient(90deg, #6dd5ed 0%, #2193b0 100%);
+	}
+
+	.analysis-card:nth-child(6) .card-title::after {
+		background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 100%);
+	}
+
+	.analysis-card:nth-child(7) .card-title::after {
+		background: linear-gradient(90deg, #a18cd1 0%, #fbc2eb 100%);
+	}
+
+	.card-description {
+		font-size: 16px;
+		line-height: 1.8;
+		color: #707579;
+		flex: 1;
+		margin-bottom: 20px;
+	}
+
+	.card-arrow {
+		display: inline-flex;
+		align-items: center;
+		font-size: 18px;
+		font-weight: 600;
+		color: #667eea;
+		transition: transform 0.3s ease;
+	}
+
+	.analysis-card:nth-child(1) .card-arrow {
+		color: #f5576c;
+	}
+
+	.analysis-card:nth-child(2) .card-arrow {
+		color: #00f2fe;
+	}
+
+	.analysis-card:nth-child(3) .card-arrow {
+		color: #38f9d7;
+	}
+
+	.analysis-card:nth-child(4) .card-arrow {
+		color: #fee140;
+	}
+
+	.analysis-card:nth-child(5) .card-arrow {
+		color: #2193b0;
+	}
+
+	.analysis-card:nth-child(6) .card-arrow {
+		color: #ff9a9e;
+	}
+
+	.analysis-card:nth-child(7) .card-arrow {
+		color: #a18cd1;
+	}
+
+	.analysis-card:hover .card-arrow {
+		transform: translateX(10px);
+	}
+
+	.prod {
+		background: linear-gradient(90deg, #dde0b4ef 0%, #d8eeccea 100%);
+	}
+
+	/* Responsive Design */
+	@media (max-width: 991px) {
+		.analysis-cards {
+			grid-template-columns: 1fr;
+			gap: 25px;
+		}
+
+		.card-image-wrapper {
+			height: 240px;
+		}
+
+		.card-icon {
+			font-size: 60px;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.card-content {
+			padding: 20px;
+		}
+
+		.card-title {
+			font-size: 24px;
+		}
+
+		.card-description {
+			font-size: 15px;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.banner-title h3 {
+			font-size: 2rem;
+		}
+	}
+
+
+	/* Bottom title overlay */
+	.banner-title {
+		position: absolute;
+		bottom: 30px;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 50%;
+		z-index: 2;
+		text-align: center;
+		pointer-events: none;
+		/* so clicks pass through */
+	}
+
+	.banner-title::before {
+		content: "";
+		position: absolute;
+		inset: -20px;
+		z-index: -1;
+	}
+
+
+	/* Title styling */
+	.banner-title h3 {
+		font-size: 2rem;
+		font-weight: 500;
+		color: #fff;
+		text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+		margin: 0;
+	}
+
+
+	/* Banner video background */
+	.banner-top {
+		position: relative;
+		background: none;
+	}
+
+	.banner-video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		z-index: 0;
+		cursor: pointer;
+	}
+
+	/* Banner base */
+	.banner {
+		position: relative;
+		width: 100%;
+		height: 100vh;
+		overflow: hidden;
+	}
+
+	/* Glass toggle button */
+	.overlay-toggle {
+		position: absolute;
+		top: 18px;
+		right: 18px;
+		width: 52px;
+		height: 52px;
+
+		background: rgba(255, 255, 255, 0.18);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+
+		border-radius: 50%;
+		border: 1px solid rgba(255, 255, 255, 0.35);
+
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		cursor: pointer;
+		z-index: 3;
+
+		box-shadow:
+			0 8px 20px rgba(0, 0, 0, 0.25),
+			inset 0 1px 1px rgba(255, 255, 255, 0.3);
+
+		transition:
+			transform 0.3s ease,
+			background 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+
+	.overlay-toggle:hover {
+		background: rgba(255, 255, 255, 0.28);
+		transform: translateY(-2px) scale(1.05);
+	}
+
+	.overlay-toggle:active {
+		transform: scale(0.95);
+	}
+
+	/* SVG rotation */
+	#toggleIcon {
+		transition: transform 0.6s ease;
+	}
+
+	/* Overlay */
+	.overlay {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.65);
+		display: flex;
+		align-items: flex-start;
+		/* Align to top to allow scrolling */
+		justify-content: center;
+		z-index: 5;
+		/* Ensure it is above video but below toggle */
+
+		opacity: 0;
+		transform: translateY(-40px);
+		pointer-events: none;
+
+		transition:
+			opacity 0.6s ease,
+			transform 0.6s ease;
+
+		border-radius: 20px !important;
+	}
+
+	.overlay-inner {
+		height: 100%;
+		width: 100%;
+		overflow-y: auto;
+		/* Allow scrolling for tall content */
+		display: flex;
+		flex-direction: column;
+		padding: 30px;
+		box-sizing: border-box;
+		/* Remove center alignment that causes clipping */
+		/* align-items: center; */
+		/* justify-content: center; */
+	}
+
+	.overlay-inner::-webkit-scrollbar {
+		width: 6px;
+	}
+
+	.overlay-inner::-webkit-scrollbar-track {
+		background: rgba(255, 255, 255, 0.1);
+	}
+
+	.overlay-inner::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.3);
+		border-radius: 3px;
+	}
+
+	.w3layouts-banner-info {
+		margin: auto;
+		/* Center vertically and horizontally safely */
+		width: 95%;
+	}
+
+
+	/* Overlay active */
+	.overlay.show {
+		opacity: 1;
+		transform: translateY(0);
+		pointer-events: auto;
+	}
+
+	/* Text animation */
+	.overlay .w3layouts-banner-info {
+		animation: fadeSlide 0.8s ease forwards;
+	}
+
+	@keyframes fadeSlide {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.txt {
+		color: rgb(53, 51, 51);
+	}
+</style>
+
+<!-- Market Price Marquee -->
+<div class="market-prices" id="marketPrices"
+	style="background: linear-gradient(135deg, rgb(140, 180, 175) 0%,rgb(218, 226, 238) 100%);">
+	<div class="scroll-text" id="priceText">Loading latest crop prices...</div>
+	<button id="pauseBtn">⏸ Pause</button>
+	<button id="playBtn" style="display:none;">▶ Play</button>
+</div>
+
+<!-- Sketch-Matched Layout: Side-by-Side + Bottom Text -->
+<section class="py-5 prod">
+	<div class="container-fluid px-lg-5">
+
+		<!-- TOP ROW: Side-by-Side (Left: Info, Right: Video) -->
+		<div class="row align-items-center mb-4" style="min-height: 480px;">
+
+			<!-- LEFT COLUMN: About Us (Col-md-4) -->
+			<div class="col-md-4 mb-4 mb-md-0 ">
+				<div class="p-3 bg shadow-sm rounded h-100 d-flex flex-column justify-content-center">
+					<h3 class="heading mb-3 text-left"
+						style="font-size: 1.8rem; border-left: 5px solid #155524; padding-left: 15px;">About Us</h3>
+
+					<!-- Increased Height (220px) -->
+					<div class="about-img mb-3 rounded overflow-hidden" style="height: 220px; width: 100%;">
+						<img src="{{ url_for('static', filename='images/robot.jpg') }}" class="img-fluid w-100 h-100"
+							style="object-fit: cover;" alt="About Us" />
+					</div>
+
+					<!-- Small description position under image -->
+					<h5 class="font-weight-bold text-dark mb-2" style="font-size: 1.1rem; line-height: 1.4;">
+						Improving Agriculture, Improving Lives.
+					</h5>
+					<p class="txt" style="font-size: 0.95rem;">
+						Cultivating crops to make farmers increase profit and sustainability.
+					</p>
+				</div>
+			</div>
+
+			<!-- RIGHT COLUMN: Banner Video (Col-md-8) -->
+			<div class="col-md-8">
+				<!-- Increased Height (480px) -->
+				<div class="banner-box position-relative shadow-lg overflow-hidden"
+					style="height: 480px; background: #000; border-radius: 20px;">
+
+					<video id="gameBannerVideo" class="banner-video"
+						src="{{ url_for('static', filename='video/yield.mp4') }}" autoplay muted loop playsinline
+						data-url="{{ url_for('game') }}" style="width: 100%; height: 100%; object-fit: cover;"></video>
+
+					<!-- Bottom Centered Title -->
+					<!-- <div class="banner-title" style="position: absolute; bottom: 30px; left: 0; width: 60%; text-align: center; pointer-events: none;">
+                     <h3 class="text-white font-weight-bold" style="font-size: 1.8rem; text-shadow: 2px 2px 8px rgba(0,0,0,0.8); letter-spacing: 1px;">
+                            SMART AGRICULTURE FIELD PREDICTION
+                        </h3> -->
+				</div>
+
+				<!-- Glass Dropdown (Top Right) -->
+				<div class="overlay-toggle" onclick="toggleOverlay()"
+					style="position: absolute; top: 25px; right: 25px; z-index: 10; cursor: pointer;
+                                background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px);
+                                border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; width: 45px; height: 45px;
+                                display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+					<svg id="toggleIcon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+						<path d="M6 9l6 6 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round"
+							stroke-linejoin="round" />
+					</svg>
+				</div>
+
+				<!-- Overlay Content -->
+				<div class="overlay" id="overlayContent">
+					<div class="overlay-inner">
+						<div class="text-center text-white"><br><br><br>
+							<h4 class="text-white mx-auto my-3">
+								<b>Get informed decisions about your farming strategy.</b>
+							</h4><br>
+							<ul class="list-unstyled d-inline-block text-left mt-2 pl-4" style="font-size: 1.1rem;">
+								<li class="mb-2">1. What crop to plant here?</li>
+								<li class="mb-2">2. What fertilizer to use?</li>
+								<li class="mb-2">3. Which disease does your crop have?</li>
+								<li class="mb-0">4. How to cure the disease?</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<!-- BOTTOM ROW: Full Description ("Fully position on bottom") -->
+	<div class="row">
+		<div class="col-12">
+			<div class="p-4 bg shadow-sm rounded border-left-success">
+				<p class="text-justify txt mb-0" style="font-size: 1.1rem; line-height: 1.8;">
+					We use state-of-the-art machine learning and deep learning technologies to help you guide through
+					the entire farming process. Make informed decisions to understand the demographics of your area,
+					understand the factors that affect your crop and keep them healthy for a super awesome successful
+					yield.
+				</p>
+			</div>
+		</div>
+	</div>
+
+	</div>
+</section>
+
+<!-- Products & Services -->
+<section class="blog py-5 rounded">
+	<div class="container py-md-5 rounded">
+		<h3 class="heading mb-sm-5 mb-4 text-center"> Our Analysis</h3>
+		<div class="analysis-cards">
+			<a href="{{ url_for('crop_recommend') }}" class="analysis-card">
+				<div class="card-image-wrapper">
+					<img src="{{ url_for('static', filename='images/OIP.jpg') }}" alt="Crop Recommendation" />
+					<div class="card-icon">🌾</div>
+				</div>
+				<div class="card-content">
+					<h3 class="card-title">Crop Recommendation</h3>
+					<p class="card-description">Get intelligent recommendations about the best crops to cultivate based
+						on your soil conditions, climate, and location for optimal yield.</p>
+					<span class="card-arrow">Explore →</span>
+				</div>
+			</a>
+
+			<a href="{{ url_for('fertilizer_recommendation') }}" class="analysis-card">
+				<div class="card-image-wrapper">
+					<img src="{{ url_for('static', filename='images/s2.jpg') }}" alt="Fertilizer Recommendation" />
+					<div class="card-icon">🌱</div>
+				</div>
+				<div class="card-content">
+					<h3 class="card-title">Fertilizer Recommendation</h3>
+					<p class="card-description">Discover the perfect fertilizer blend tailored to your soil's nutrient
+						profile and crop requirements for healthy growth.</p>
+					<span class="card-arrow">Explore →</span>
+				</div>
+			</a>
+
+			<a href="{{ url_for('disease_prediction') }}" class="analysis-card">
+				<div class="card-image-wrapper">
+					<img src="{{ url_for('static', filename='images/s4.jpg') }}" alt="Crop Disease Detection" />
+					<div class="card-icon">🔬</div>
+				</div>
+				<div class="card-content">
+					<h3 class="card-title">Crop Disease Detection</h3>
+					<p class="card-description">Identify crop diseases early with AI-powered detection and receive
+						expert suggestions for effective treatment and prevention.</p>
+					<span class="card-arrow">Explore →</span>
+				</div>
+			</a>
+
+			<a href="{{ url_for('weather_forecast') }}" class="analysis-card">
+				<div class="card-image-wrapper">
+					<img src="{{ url_for('static', filename='images/s5.jpg') }}" alt="Weather Forecast" />
+					<div class="card-icon">🌤️</div>
+				</div>
+				<div class="card-content">
+					<h3 class="card-title">Weather Forecast</h3>
+					<p class="card-description">Plan your farming activities with precision using 7-day weather
+						forecasts and optimal nutrient application windows.</p>
+					<span class="card-arrow">Explore →</span>
+				</div>
+			</a>
+
+			<a href="{{ url_for('irrigation_planner') }}" class="analysis-card">
+				<div class="card-image-wrapper">
+					<img src="{{ url_for('static', filename='images/bk.jpeg') }}" alt="Irrigation Planner" />
+					<div class="card-icon">💧</div>
+				</div>
+				<div class="card-content">
+					<h3 class="card-title">Irrigation Planner</h3>
+					<p class="card-description">Estimate water needs, schedule irrigations, view moisture forecasts, and
+						generate zone-wise plans from your field image.</p>
+					<span class="card-arrow">Explore →</span>
+				</div>
+			</a>
+
+			<a href="{{ url_for('open_ideas') }}" class="analysis-card">
+				<div class="card-image-wrapper">
+					<img src="{{ url_for('static', filename='images/ideas.png') }}" alt="Open Ideas" />
+					<div class="card-icon">💡</div>
+				</div>
+				<div class="card-content">
+					<h3 class="card-title">Open Ideas</h3>
+					<p class="card-description">Visual cultivation guides and smart automation ideas designed to help
+						farmers improve yield and efficiency.</p>
+					<span class="card-arrow">Explore →</span>
+				</div>
+			</a>
+
+			<a href="{{ url_for('global_command_center') }}" class="analysis-card">
+				<div class="card-image-wrapper">
+					<img src="{{ url_for('static', filename='images/global.png') }}" alt="Global Intelligence" />
+					<div class="card-icon">🌍</div>
+				</div>
+				<div class="card-content">
+					<h3 class="card-title">Global Intelligence</h3>
+					<p class="card-description">Interactive world map analyzing crop belts, soil health, and weather
+						risks to provide region-specific agricultural alerts.</p>
+					<span class="card-arrow">Explore →</span>
+				</div>
+			</a>
+
+			<a href="{{ url_for('iot.dashboard') }}" class="analysis-card elite-stardust">
+				<div class="card-image-wrapper">
+					<div
+						style="width:100%; height:100%; background: linear-gradient(rgba(13, 17, 23, 0.7), rgba(13, 17, 23, 0.7)), url('{{ url_for('static', filename='images/IOT.png') }}'); background-size: cover; background-position: center; display:flex; align-items:center; justify-content:center;">
+						<i class="fas fa-microchip fa-5x" style="color:#d4a5ff;"></i>
+					</div>
+					<div class="card-icon">🤖</div>
+				</div>
+				<div class="card-content">
+					<h3 class="card-title">IoT Digital Twin</h3>
+					<p class="card-description">Real-time simulation of farm sensors with automation controls. Monitor
+						Soil, Temp, and NPK levels live.</p>
+					<span class="card-arrow">Launch System →</span>
+				</div>
+			</a>
+		</div>
+	</div>
+</section>
+<!-- //Products & Services -->
+
+
+
+
+
+<!-- Creating custom grid and hover effect
+<section>
+<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+    <div class="hovereffect">
+        <img class="img-responsive" src="images/s2.jpg" alt="">
+        <div class="overlay">
+           <h2>Hover effect 1</h2>
+           <a class="info" href="#">link here</a>
+        </div>
+    </div>
+</div> -->
+<script>
+	function toggleOverlay() {
+		const overlay = document.getElementById("overlayContent");
+		const icon = document.getElementById("toggleIcon");
+
+		overlay.classList.toggle("show");
+
+		if (overlay.classList.contains("show")) {
+			icon.style.transform = "rotate(180deg)";
+		} else {
+			icon.style.transform = "rotate(0deg)";
+		}
+	}
+
+	// Banner video click handler
+	document.addEventListener('DOMContentLoaded', function () {
+		const video = document.getElementById('gameBannerVideo');
+		if (video) {
+			video.addEventListener('click', function () {
+				const url = this.getAttribute('data-url');
+				if (url) window.location.href = url;
+			});
+		}
+	});
+</script>
+
+{% endblock %}

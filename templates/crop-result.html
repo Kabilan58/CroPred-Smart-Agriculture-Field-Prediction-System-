@@ -1,0 +1,360 @@
+{% extends 'layout.html' %} {% block body %}
+
+<style>
+  .result-container {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 0;
+    background: #f8f9fa;
+  }
+
+  .result-card {
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 3rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 800px;
+    width: 100%;
+    border: 1px solid #e9ecef;
+    margin: 0 auto;
+  }
+
+  .result-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    color: #323648;
+  }
+
+  .result-prediction {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: #28a745;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background: #f0f8f4;
+    border-radius: 10px;
+    border: 2px solid #28a745;
+    display: inline-block;
+    min-width: 200px;
+    font-family: "Arial", sans-serif;
+  }
+
+  .result-subtitle {
+    font-size: 1.2rem;
+    color: #6c757d;
+    margin-top: 1rem;
+  }
+
+  .tamil-translate-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  .tamil-translate-btn:active {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    .result-container {
+      padding: 2rem 1rem;
+    }
+
+    .result-card {
+      padding: 2rem 1.5rem;
+      margin: 1rem;
+    }
+
+    .result-title {
+      font-size: 1.4rem;
+    }
+
+    .result-prediction {
+      font-size: 2rem;
+      padding: 0.8rem;
+    }
+
+    .result-subtitle {
+      font-size: 1rem;
+    }
+  }
+</style>
+
+<div class="result-container">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-md-12">
+        <div class="result-card">
+          <h1 class="result-title">You should grow</h1>
+          <div class="result-prediction" id="crop-prediction">
+            {{ prediction }}
+          </div>
+          <p class="result-subtitle">in your farm</p>
+          <div style="margin-top: 25px">
+            <button
+              id="pdfBtn"
+              onclick="downloadPDF()"
+              class="btn btn-outline-success"
+              style="border-radius: 25px; padding: 10px 25px; border-width: 2px"
+            >
+              <i class="fa fa-file-pdf-o"></i> Download Health Card
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI-Advise Section (Premium Design) -->
+{% if ai_advice %}
+<style>
+  /* Premium AI Card Design - Glassmorphism & Gradient */
+  .ai-premium-container {
+    margin-top: 40px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 0;
+    box-shadow: 0 10px 40px rgba(142, 68, 173, 0.15);
+    border: 1px solid rgba(142, 68, 173, 0.1);
+    max-width: 850px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-premium-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 50px rgba(142, 68, 173, 0.2);
+  }
+
+  /* Header Section */
+  .ai-premium-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ai-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: white;
+  }
+
+  .ai-icon-large {
+    font-size: 28px;
+    background: rgba(255, 255, 255, 0.2);
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    backdrop-filter: blur(5px);
+  }
+
+  .ai-title-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ai-title-main {
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-title-sub {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    font-weight: 400;
+  }
+
+  /* Content Body */
+  .ai-content-body {
+    padding: 30px;
+  }
+
+  .ai-headline-premium {
+    font-size: 1.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 15px;
+  }
+
+  .ai-explanation-premium {
+    font-size: 1.05rem;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 25px;
+    padding-left: 15px;
+    border-left: 4px solid #764ba2;
+  }
+
+  /* Action Steps Grid */
+  .ai-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  .ai-action-card {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .ai-action-card:hover {
+    background: white;
+    border-color: #764ba2;
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  }
+
+  .ai-step-number {
+    background: #764ba2;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .ai-step-text {
+    color: #444;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  /* Warning Section */
+  .ai-warning-premium {
+    background: #fff5f5;
+    border-radius: 10px;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid #feb2b2;
+    color: #c0392b;
+  }
+
+  .war-icon {
+    font-size: 20px;
+  }
+</style>
+
+<div class="row justify-content-center">
+  <div class="ai-premium-container">
+    <!-- Header -->
+    <div class="ai-premium-header">
+      <div class="ai-brand">
+        <div class="ai-icon-large">🤖</div>
+        <div class="ai-title-text">
+          <span class="ai-title-main">AI-Advise Intelligence</span>
+          <span class="ai-title-sub">Powered by OpenAI Logic Layer</span>
+        </div>
+      </div>
+      <!-- Local Translate Toggle -->
+      <button
+        onclick="toggleAppLanguage()"
+        class="btn btn-sm btn-light"
+        style="border-radius: 20px; font-weight: 700; color: #764ba2"
+      >
+        {{ 'தமிழ் (TA)' if session.get('language') == 'en' else 'ENGLISH (EN)'
+        }}
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="ai-content-body">
+      <div class="ai-headline-premium">{{ ai_advice.headline }}</div>
+
+      <div class="ai-explanation-premium">{{ ai_advice.explanation }}</div>
+
+      {% if ai_advice.action_steps %}
+      <h5
+        style="
+          color: #444;
+          font-weight: 700;
+          margin-bottom: 20px;
+          font-size: 1rem;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+        "
+      >
+        Recommended Actions
+      </h5>
+      <div class="ai-actions-grid">
+        {% for step in ai_advice.action_steps %}
+        <div class="ai-action-card">
+          <div class="ai-step-number">{{ loop.index }}</div>
+          <div class="ai-step-text">{{ step }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% if ai_advice.warnings %}
+      <div class="ai-warning-premium">
+        <span class="war-icon">⚠️</span>
+        <span><strong>Safety Note:</strong> {{ ai_advice.warnings }}</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Tamil Translation Floating Button -->
+
+<!-- PDF Download Script -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+  function downloadPDF() {
+    const element = document.querySelector(".result-container");
+    const opt = {
+      margin: [10, 10],
+      filename: "CroPred-HealthCard.pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+    };
+
+    // Add loading state
+    const btn = document.getElementById("pdfBtn");
+    if (btn)
+      btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Generating...';
+
+    html2pdf()
+      .set(opt)
+      .from(element)
+      .save()
+      .then(() => {
+        if (btn)
+          btn.innerHTML =
+            '<i class="fa fa-file-pdf-o"></i> Download Health Card';
+      });
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,869 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<!-- 
+    OPEN IDEAS MODULE - VISUAL PROCESS GUIDE
+    Features: 
+    1. High-Quality Generated Imagery for Crops & Key Steps.
+    2. Static "How-To" Process Flow (No Videos).
+    3. Dual Language Support (En/Ta).
+-->
+<style>
+    /* Hero Section */
+    .ideas-hero {
+        height: 350px;
+        background-size: cover;
+        background-position: center;        
+        position: relative;
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .h1 {
+        background: linear-gradient(135deg, #056628, #2563eb);
+        
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+
+    .bg {
+        background: linear-gradient(135deg, rgb(81, 147, 192) 100%,rgba(70, 95, 133, 0.877) 0%);
+    }
+   
+    .hero-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        border-radius: 0 0 30px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+    }
+
+    /* Language Switch */
+    .lang-switch {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 5px;
+        border-radius: 30px;
+        display: flex;
+        backdrop-filter: blur(5px);
+        z-index: 10;
+    }
+
+    .lang-btn {
+        background: transparent;
+        border: none;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 25px;
+        font-weight: bold;
+        cursor: pointer;
+        opacity: 0.8;
+        transition: 0.3s;
+    }
+
+    .lang-btn.active {
+        background: white;
+        color: #28a745;
+        opacity: 1;
+    }
+
+    /* Toggle Controls */
+    .section-toggle {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .toggle-btn {
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        border: 2px solid rgba(255,255,255,0.8);
+        background: rgba(0,0,0,0.3);
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(4px);
+    }
+
+    .toggle-btn:hover, .toggle-btn.active {
+        background: white;
+        color: #28a745;
+        border-color: white;
+    }
+
+    /* Process Timeline */
+    .process-container {
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .process-step {
+        display: flex;
+        margin-bottom: 40px;
+        position: relative;
+    }
+    
+    /* Connecting Line */
+    .process-step::before {
+        content: '';
+        position: absolute;
+        left: 40px;
+        top: 80px;
+        bottom: -40px;
+        width: 4px;
+        background: #e9ecef;
+        z-index: 0;
+    }
+    .process-step:last-child::before { display: none; }
+
+    .step-visual {
+        width: 80px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 1;
+        margin-right: 30px;
+    }
+
+    .step-img-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border: 4px solid white;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: #28a745;
+    }
+
+    .step-card {
+        flex-grow: 1;
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        border-left: 5px solid #28a745;
+        transition: transform 0.3s;
+    }
+
+    .step-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .iot-card-wrapper {
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+    .iot-card-wrapper:hover { transform: translateY(-5px); }
+    .iot-card-img {
+        height: 180px;
+        background-size: cover;
+        background-position: center;
+        border-radius: 15px 15px 0 0;
+        position: relative;
+    }
+    .iot-card-body {
+        background: white;
+        border-radius: 0 0 15px 15px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        border: 1px solid #eee;
+        border-top: none;
+    }
+    /* Modal Styles */
+    .iot-tag-badge { 
+        font-size: 0.85rem; 
+        padding: 8px 15px; 
+        background: #f1f3f5; 
+        border-radius: 8px; 
+        color: #495057; 
+        margin-right: 10px; 
+        margin-bottom: 10px; 
+        display: inline-block;
+        font-weight: 600;
+    }
+
+</style>
+
+<!-- Hero Section -->
+<div class="ideas-hero" id="hero-bg">
+<div class="hero-overlay">
+        <div class="lang-switch">
+            <button class="lang-btn active" onclick="setLang('en')">EN</button>
+            <button class="lang-btn" onclick="setLang('ta')">TA</button>
+        </div>
+        
+        <h1 class="display-4 font-weight-bold mb-2 h1" id="page-title">Open Ideas</h1>
+        <p class="lead mb-4" id="page-subtitle" style="color:black; font-weight:bold;">Visual Guide to Farming & Automation</p>
+
+        <div class="section-toggle">
+            <button class="toggle-btn active" onclick="showModule('cultivation')" id="btn-cultivation">
+                <i class="fa fa-pagelines mr-2"></i> <span id="txt-cultivation">Cultivation Guide</span>
+            </button>
+            <button class="toggle-btn" onclick="showModule('iot')" id="btn-iot">
+                <i class="fa fa-cogs mr-2"></i> <span id="txt-iot">Automation Ideas</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- ================= CULTIVATION MODULE ================= -->
+    <div id="module-cultivation">
+        <div class="text-center mb-5">
+            <div class="crop-select-wrapper d-inline-block">
+                <select class="custom-select" id="cropSelect" onchange="renderCultivation()">
+                    <option value="tomato">Toamto / தக்காளி</option>
+                    <option value="paddy">Paddy / நெல்</option>
+                    <option value="cotton">Cotton / பருத்தி</option>
+                </select>
+            </div>
+        </div>
+        <div id="cultivation-container" class="process-container"></div>
+    </div>
+
+    <!-- ================= IOT MODULE ================= -->
+    <div id="module-iot" style="display: none;">
+        <div class="row" id="iot-container"></div>
+    </div>
+    
+     <!-- ================= COMMUNITY IDEAS (DB Driven) ================= -->
+    <div class="mt-5 pt-5 border-top">
+        <h3 class="mb-4 font-weight-bold text-center" style="color: #2c3e50;">
+            <i class="fa fa-users text-primary"></i> Community Shared Ideas
+        </h3>
+        
+        <!-- Submission Form (Logged In Only) -->
+        {% if user.is_authenticated %}
+        <div class="card shadow-sm mb-5 border-0 bg-light">
+            <div class="card-body">
+                <h5 class="card-title text-success">Share your Innovation</h5>
+                <form method="POST" action="{{ url_for('open_ideas') }}" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                            <label>Project Title</label>
+                            <input type="text" class="form-control" name="title" required placeholder="e.g. Smart Irrigation System">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>YouTube Video Link</label>
+                            <input type="url" class="form-control" name="youtube_link" placeholder="https://youtube.com/...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                         <label>Project Image</label>
+                         <input type="file" class="form-control-file" name="image">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                            <label>Problem Statement</label>
+                            <textarea class="form-control" name="problem" rows="3" required placeholder="What problem does this solve?"></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Proposed Solution</label>
+                            <textarea class="form-control" name="solution" rows="3" required placeholder="How does it solve it?"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                            <label>Components (Comma separated)</label>
+                            <input type="text" class="form-control" name="components" placeholder="Arduino, Sensor, Motor...">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Specifications/Tags (Comma separated)</label>
+                            <input type="text" class="form-control" name="tags" placeholder="Cost: ₹500, Skill: Easy...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>How it Works (Steps - New line for each step)</label>
+                        <textarea class="form-control" name="how_it_works" rows="4" placeholder="1. Connect sensor...&#10;2. Upload code..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg btn-block">Submit Innovation</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info text-center">
+            <a href="{{ url_for('login') }}">Login</a> to share your own farming ideas with the community!
+        </div>
+        {% endif %}
+
+        <!-- Ideas List -->
+        <div class="row">
+            <div class="col-12 text-center text-muted">
+                <p>Approved ideas will appear in the "Automation Ideas" section above.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MY IDEAS (Logged In User) ================= -->
+    {% if user.is_authenticated and my_ideas %}
+    <div class="mt-4 mb-5 p-4 rounded shadow-sm border-left border-success" style="border-width: 5px !important;">
+        <h4 class="font-weight-bold mb-3 text-dark"><i class="fa fa-user-circle text-success"></i> My Submissions</h4>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="bg">Title</th>
+                        <th class="bg">Created</th>
+                        <th class="bg">Status</th>
+                        <th class="bg">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for idea in my_ideas %}
+                    <tr>
+                        <td class="font-weight-bold">{{ idea.title }}</td>
+                        <td>{{ idea.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if idea.status == 'pending' %}
+                                <span class="badge badge-warning">Pending Review</span>
+                            {% elif idea.status == 'admin_approved' %}
+                                <span class="badge badge-info">Officer Review</span>
+                            {% elif idea.status == 'final_approved' %}
+                                <span class="badge badge-success"><i class="fa fa-check-circle"></i> Live</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <!-- View Button (Reusing Modal Logic) -->
+                            <button class="btn btn-sm btn-outline-primary" onclick="openMyIdeaModal('{{ idea.id }}')">
+                                <i class="fa fa-eye"></i> View
+                            </button>
+                            <!-- Edit/Delete (Optional) -->
+                             <a href="{{ url_for('delete_idea', idea_id=idea.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this idea?')"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Hidden data for My Ideas to be used by JS -->
+    <script id="my-ideas-data" type="application/json">
+        [
+        {% for idea in my_ideas %}
+            {
+                "id": "{{ idea.id }}",
+                "title": {{ idea.title|default('')|tojson }},
+                "problem": {{ idea.problem|default('')|tojson }},
+                "solution": {{ idea.solution|default('')|tojson }},
+                "components": {{ idea.components|default('')|tojson }},
+                "how_it_works": {{ idea.how_it_works|default('')|tojson }},
+                "youtube_link": {{ idea.youtube_link|default('')|tojson }},
+                "tags": {{ idea.tags|default('')|tojson }},
+                "image_path": "{{ url_for('static', filename=idea.image_path) if idea.image_path else url_for('static', filename='images/ideas.png') }}"
+            }{{ "," if not loop.last }}
+        {% endfor %}
+        ]
+    </script>
+    {% endif %}   
+
+    <!-- IoT Detail Modal -->
+    <div class="modal fade" id="iotModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header bg-light border-0">
+                    <h4 class="modal-title font-weight-bold" id="modalTitle"></h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- Problem / Solution -->
+                    <div class="alert alert-secondary border-0 mb-4">
+                        <div class="row">
+                            <div class="col-md-6 border-right">
+                                <h6 class="font-weight-bold text-uppercase small text-muted mb-2">Problem</h6>
+                                <p class="mb-0 text-dark" id="modalProblem"></p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="font-weight-bold text-uppercase small text-muted mb-2">Solution</h6>
+                                <p class="mb-0 text-success font-weight-bold" id="modalSolution"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h6 class="font-weight-bold border-bottom pb-2 mb-3">Components</h6>
+                            <ul class="list-unstyled" id="modalComponents"></ul>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6 class="font-weight-bold border-bottom pb-2 mb-3">Specs & Tags</h6>
+                            <div id="modalTags"></div>
+                        </div>
+                    </div>
+
+                    <h6 class="font-weight-bold border-bottom pb-2 mb-3">How it Works (Process)</h6>
+                    <ul id="modalSteps" class="pl-3 mb-4 text-muted"></ul>
+
+                    <div class="text-center mt-4">
+                        <a href="#" target="_blank" id="modalLink" class="btn btn-danger rounded-pill px-4 font-weight-bold">
+                            <i class="fa fa-youtube-play mr-2"></i> Watch Demo Video
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Asset Map ---
+    const ASSETS = {
+        tomato: "{{ url_for('static', filename='img/ideas/tomato.jpg') }}",
+        paddy: "{{ url_for('static', filename='img/ideas/paddy.jpg') }}",
+        cotton: "{{ url_for('static', filename='img/ideas/cotton.jpg') }}",
+        steps: {
+            land: "{{ url_for('static', filename='img/ideas/land.png') }}",
+            sow: "{{ url_for('static', filename='img/ideas/sow.png') }}",
+            water: "{{ url_for('static', filename='img/ideas/water.png') }}"
+        },
+        iot: {
+            water: "{{ url_for('static', filename='img/ideas/pump.png') }}",
+            drone: "{{ url_for('static', filename='img/ideas/drone.png') }}",
+            repel: "{{ url_for('static', filename='img/ideas/animal.png') }}",
+            green: "{{ url_for('static', filename='img/ideas/climate.png') }}",
+            sort: "{{ url_for('static', filename='img/ideas/sorter.png') }}",
+            trap: "{{ url_for('static', filename='img/ideas/solar.png') }}"
+        }
+    };
+
+    const DB = {
+        lang: 'en',
+        text: {
+            en: {
+                title: "Open Ideas",
+                subtitle: "Visual Guide to Farming & Automation",
+                cultivation: "Cultivation Guide",
+                iot: "Automation Ideas",
+                stages: ["Land Preparation", "Seed Selection", "Sowing & Nursery", "Transplanting", "Irrigation", "Nutrients", "Pest Control", "Harvesting"],
+                iotTags: { problem: "Problem", solution: "Solution" }
+            },
+            ta: {
+                title: "திறந்த யோசனைகள்",
+                subtitle: "பயிர் சாகுபடி மற்றும் ஆட்டோமேஷன்",
+                cultivation: "பயிர் சாகுபடி",
+                iot: "ஆட்டோமேஷன்",
+                stages: ["நிலம் தயாரித்தல்", "விதை தேர்வு", "விதைப்பு & நாற்றங்கால்", "நாற்று நடுதல்", "நீர்ப்பாசனம்", "ஊட்டச்சத்து", "பூச்சி கட்டுப்பாடு", "அறுவடை"],
+                iotTags: { problem: "பிரச்சனை", solution: "தீர்வு" }
+            }
+        },
+        crops: {
+            tomato: {
+                content: {
+                    en: [
+                        "Plough land 3-4 times to fine tilth. Incorporate 25 tons of FYM/ha during last ploughing.",
+                        "Choose high-yielding hybrids (e.g., PKM 1, CO 3). Seed Rate: 100g/acre.",
+                        "Treat seeds with Trichoderma viride (4g/kg). Sow in raised nursery beds in rows.",
+                        "Transplant healthy 25-day old seedlings to the main field. Spacing: 60x45cm.",
+                        "Irrigate immediately after planting. Regular irrigation every 3-4 days in summer / 7 days in winter.",
+                        "Apply NPK 75:100:50 kg/ha. Apply 50% N and full P&K as basal, remaining N in splits.",
+                        "Control Fruit Borer using Pheromone traps (12/ha). Spray Neem Oil formulation.",
+                        "Harvest when fruits turn yellowish-red. Average yield: 30 tonnes/acre."
+                    ],
+                    ta: [
+                        "3-4 முறை உழுது மண்ணை பக்குவப்படுத்தவும். கடைசி உழவின் போது ஏக்கருக்கு 10 டன் தொழுஉரம் இடவும்.",
+                        "PKM 1, CO 3 போன்ற வீரிய ஒட்டு ரகங்களை தேர்வு செய்க. விதை அளவு: 100கி/ஏக்கர்.",
+                        "விதைகளை டிரைக்கோடெர்மா விரிடி (4கி/கி.கி) கொண்டு நேர்த்தி செய்யவும். மேட்டுப்பாத்தியில் விதைக்கவும்.",
+                        "25 நாட்கள் வயதுடைய நாற்றுகளை நடவு செய்யவும். இடைவெளி 60x45 செ.மீ.",
+                        "நட்டவுடன் நீர் பாய்ச்சவும். கோடையில் 3-4 நாட்களுக்கு ஒருமுறை நீர் விடவும்.",
+                        "NPK 75:100:50 கி.கி/ஹெக். அடியுரமாக 50% தழைச்சத்து, முழு மணி & சாம்பல் சத்து இடவும்.",
+                        "இனக்கவர்ச்சி பொறிகள் (12/ஹெக்) மூலம் காய்ப்புழுவை கட்டுப்படுத்துக. வேப்ப எண்ணெய் தெளிக்கவும்.",
+                        "காய்கள் மஞ்சள்-சிவப்பு நிறமாகும்போது அறுவடை செய்யவும். மகசூல்: 30 டன்/ஏக்கர்."
+                    ]
+                }
+            },
+            paddy: {
+                content: {
+                    en: [
+                         "Puddle the wetland 4 times. Level perfectly to maintain uniform water depth.",
+                         "Varieties: CR 1009, ADT 43. Seed Rate: 20kg/acre for transplanting.",
+                         "Soak seeds for 24hrs in water. Incubate for 24hrs until sprouting appears.",
+                         "Transplant 2-3 seedlings per hill at 20x10 cm spacing. Plant shallow (2-3cm depth).",
+                         "Maintain 2.5cm water level up to panicle initiation. Drain before harvest.",
+                         "Apply Urea, DAP, MOP. Green manure incorporation gives better results.",
+                         "Monitor for Stem Borer (dead heart) and Leaf Blast. Use resistant varieties.",
+                         "Harvest when 80% of panicles turn golden straw color. Thresh immediately."
+                    ],
+                    ta: [
+                        "நிலத்தை 4 முறை நன்கு சேற்று உழவு செய்து சமன்படுத்தவும்.",
+                        "ரகங்கள்: CR 1009, ADT 43. விதை அளவு: 20கி.கி/ஏக்கர் (நடவு முறைக்கு).",
+                        "விதைகளை 24 மணி நேரம் நீரில் ஊறவைத்து, பின் 24 மணி நேரம் முளைக்க வைக்கவும்.",
+                        "2-3 நாற்றுகளை ஒரு குத்துக்கு 20x10 செ.மீ இடைவெளியில் நடவும்.",
+                        "கதிர் வரும் வரை 2.5 செ.மீ நீர் மட்டம் பராமரிக்கவும். அறுவடைக்கு முன் நீர் வடிக்கவும்.",
+                        "யூரியா, DAP, பொட்டாஷ் உரங்களை பிரித்து இடவும். பசுந்தாள் உரம் இடுவது சிறந்தது.",
+                        "தண்டு துளைப்பான் மற்றும் குலை நோயை கண்காணிக்கவும். எதிர்ப்பு ரகங்களை பயன்படுத்தவும்.",
+                        "80% கதிர்கள் வைக்கோல் நிறமாகும்போது அறுவடை செய்க. உடனே கதிரடிக்கவும்."
+                    ]
+                }
+            },
+            cotton: {
+                content: {
+                    en: [
+                        "Deep ploughing is essential (one time). Form ridges and furrows (10m long).",
+                        "MCU 5, Bunny. Prefer acid-delinted seeds to kill pathogens.",
+                        "Dibble seeds on the side of ridges at 2-3 cm depth. Spacing 75x30cm.",
+                        "Fill gaps on the 10th day. Thinning on the 15th day (leaving 1 plant/hole).",
+                        "Critical stages for water: Flowering and Boll formation. Avoid waterlogging.",
+                        "Apply micronutrients (Zn, Mg) & NPK. Foliar spray of 'Cotton Plus' boosts yield.",
+                        "Monitor for Bollworms. Use Integrated Pest Management (traps, bio-pesticides).",
+                        "Pick fully burst bolls in the morning to avoid dried leaves sticking."
+                    ],
+                    ta: [
+                        "ஒரு முறை ஆழமான உழவு அவசியம். பார்கள் மற்றும் வாய்க்கால் அமைக்கவும்.",
+                        "MCU 5, Bunny ரகங்கள். பஞ்சு நீக்கிய விதைகள் சிறந்தது.",
+                        "பாரின் பக்கவாட்டில் 2-3 செ.மீ ஆழத்தில் விதைகளை ஊன்றவும். இடைவெளி 75x30 செ.மீ.",
+                        "10ம் நாளில் பயிர் இடைவெளி நிரப்பவும். 15ம் நாளில் கலைத்து விடவும் (ஒரு குழிக்கு ஒரு செடி).",
+                        "பூக்கும் மற்றும் காய் பிடிக்கும் தருணத்தில் நீர் மிக அவசியம்.",
+                        "நுண்ணூட்டச்சத்துக்கள் மற்றும் NPK இடவும். 'காட்டன் பிளஸ்' தெளிப்பது மகசூலை உயர்த்தும்.",
+                        "காய்ப்புழுவை கண்காணிக்கவும். ஒருங்கிணைந்த பயிர் பாதுகாப்பு முறைகளை கையாளவும்.",
+                        "நன்கு வெடித்த காய்களை காலையில் இலை சருகு ஒட்டாமல் எடுக்கவும்."
+                    ]
+                }
+            }
+        },
+        iot: [
+            {
+                id: "smart_irrigation",
+                title: { en: "Smart Soil Irrigation", ta: "ஸ்மார்ட் நீர்ப்பாசனம்" },
+                img: ASSETS.iot.water,
+                problem: { en: "Wasting water & uneven growth", ta: "நீர் விரயம் & சீரற்ற வளர்ச்சி" },
+                solution: { en: "Sensor Based Automatic Pump", ta: "சென்சார் அடிப்படையிலான தானியங்கி பம்ப்" },
+                components: { en: ["Arduino Uno", "Soil Moisture Sensor", "Relay Module", "Water Pump"], ta: ["ஆர்டுயினோ", "மண் ஈரப்பதம் சென்சார்", "ரிலே", "நீர் பம்ப்"] },
+                steps: { en: ["Connect Sensor to Arduino A0", "Set threshold < 30%", "If dry, Relay ON", "Pump flows only when needed"], ta: ["சென்சார் இணைக்கவும்", "ஈரம் < 30% ஆனால் ஆன்", "ரிலே ஆன்", "தேவைப்படும்போது மட்டும் நீர்"] },
+                link: "https://www.youtube.com/results?search_query=smart+soil+irrigation+project",
+                tags: { cost: "₹1500", skill: "Easy", power: "Battery", net: "No" }
+            },
+            {
+                id: "drone",
+                title: { en: "Spraying Drone", ta: "மருந்து தெளிக்கும் ட்ரோன்" },
+                img: ASSETS.iot.drone,
+                problem: { en: "Health hazard to farmers & slow work", ta: "விவசாயிக்கு உடல்நல ஆபத்து" },
+                solution: { en: "Remote Pilot Aerial Spray", ta: "தொலைதூர வான்வழி தெளிப்பு" },
+                components: { en: ["Quadcopter Frame", "BLDC Motors (x4)", "Flight Controller", "Pump & Nozzle"], ta: ["ட்ரோன் சட்டம்", "மோட்டார்கள்", "கட்டுப்படுத்தி", "பம்ப்"] },
+                steps: { en: ["Assemble Frame", "Calibrate Flight Controller", "Fill Tank", "Fly & Spray remotely"], ta: ["சட்டத்தை இணைக்கவும்", "பறக்கும் சோதனை", "தொட்டியை நிரப்பவும்", "பறந்து தெளிக்கவும்"] },
+                link: "https://www.youtube.com/results?search_query=agriculture+spraying+drone+diy",
+                tags: { cost: "₹25000+", skill: "Hard", power: "LiPo", net: "No" }
+            },
+            {
+                id: "repel",
+                title: { en: "Animal Repellent", ta: "விலங்கு விரட்டி" },
+                img: ASSETS.iot.repel,
+                problem: { en: "Wild animals destroying crops", ta: "காட்டு விலங்குகள் பயிர் சேதம்" },
+                solution: { en: "Ultrasonic Sound Barrier", ta: "அல்ட்ராசோனிக் ஒலி வேலி" },
+                components: { en: ["PIR Motion Sensor", "Arduino/555 Timer", "Ultrasonic Speaker", "Solar Panel"], ta: ["அசைவு சென்சார்", "ஸ்பீக்கர்", "சோலார் பேனல்"] },
+                steps: { en: ["PIR detects motion", "Triggers high freq sound", "Animals get scared/irritated", "Crops saved"], ta: ["அசைவை உணரும்", "ஒலியை எழுப்பும்", "விலங்குகள் ஓடும்", "பயிர் பாதுகாப்பு"] },
+                link: "https://www.youtube.com/results?search_query=ultrasonic+animal+repellent+project",
+                tags: { cost: "₹800", skill: "Easy", power: "Solar", net: "No" }
+            },
+            {
+                id: "green",
+                title: { en: "Smart Greenhouse", ta: "பசுமைக்குடில்" },
+                img: ASSETS.iot.green,
+                problem: { en: "Unpredictable weather & pests", ta: "கணிக்க முடியாத வானிலை" },
+                solution: { en: "Automated Climate Control", ta: "தானியங்கி காலநிலை கட்டுப்பாடு" },
+                components: { en: ["DHT11 Sensor", "Cooling Fan", "Grow Lights", "Arduino"], ta: ["வெப்ப சென்சார்", "மின்விசிறி", "விளக்குகள்"] },
+                steps: { en: ["Monitor Temp/Humidity", "If Hot > Fan ON", "If Dark > Light ON", "Optimal growth"], ta: ["வெப்பம் கண்காணிப்பு", "அதிகமானால் விசிறி", "இருளானால் விளக்கு", "சிறந்த வளர்ச்சி"] },
+                link: "https://www.youtube.com/results?search_query=smart+greenhouse+arduino",
+                tags: { cost: "₹3000", skill: "Med", power: "Grid", net: "Optional" }
+            },
+            {
+                id: "sort",
+                title: { en: "Fruit Sorter", ta: "பழம் தரம் பிரிப்பான்" },
+                img: ASSETS.iot.sort,
+                problem: { en: "Slow manual grading", ta: "மெதுவான கைமுறை தரம்" },
+                solution: { en: "Computer Vision Grading", ta: "கணினி பார்வை தரம்" },
+                components: { en: ["Raspberry Pi", "Camera Module", "Servo Motors", "Conveyor"], ta: ["ராஸ்பெர்ரி பை", "கேமரா", "சர்வோ மோட்டார்"] },
+                steps: { en: ["Camera scans fruit", "Detects color/size", "Servo pushes to bin", "Fast sorting"], ta: ["கேமரா பார்க்கும்", "தரம் அறியும்", "தள்ளும்", "விரைவான தரம்"] },
+                link: "https://www.youtube.com/results?search_query=fruit+sorting+machine+project",
+                tags: { cost: "₹5000", skill: "Hard", power: "Grid", net: "No" }
+            },
+            {
+                id: "trap",
+                title: { en: "Solar Insect Trap", ta: "சூரிய ஒளி பொறி" },
+                img: ASSETS.iot.trap,
+                problem: { en: "Pests at night", ta: "இரவு நேர பூச்சிகள்" },
+                solution: { en: "UV Light Attraction", ta: "UV ஒளி ஈர்ப்பு" },
+                components: { en: ["UV LED", "Solar Panel", "Battery", "oil Tray"], ta: ["UV விளக்கு", "சோலார்", "பேட்டரி", "எண்ணெய் தட்டு"] },
+                steps: { en: ["Solar charges battery", "Light ON at night", "Insects attracted to UV", "Trapped in tray"], ta: ["பகலில் சார்ஜ்", "இரவில் விளக்கு", "பூச்சிகள் வரும்", "மாட்டிக்கொள்ளும்"] },
+                link: "https://www.youtube.com/results?search_query=solar+insect+light+trap+diy",
+                tags: { cost: "₹600", skill: "Easy", power: "Solar", net: "No" }
+            }
+        ]
+    };
+    
+    // Inject Server Ideas
+    </script>
+    <script id="ideas-data" type="application/json">
+        [
+        {% for idea in ideas %}
+            {
+                "id": "{{ idea.id }}",
+                "title": {{ idea.title|default('')|tojson }},
+                "problem": {{ idea.problem|default('')|tojson }},
+                "solution": {{ idea.solution|default('')|tojson }},
+                "components": {{ idea.components|default('')|tojson }},
+                "how_it_works": {{ idea.how_it_works|default('')|tojson }},
+                "youtube_link": {{ idea.youtube_link|default('')|tojson }},
+                "tags": {{ idea.tags|default('')|tojson }},
+                "image_path": "{{ url_for('static', filename=idea.image_path) if idea.image_path else url_for('static', filename='images/ideas.png') }}"
+            }{{ "," if not loop.last }}
+        {% endfor %}
+        ]
+    </script>
+    <script>
+        try {
+            var serverIdeas = JSON.parse(document.getElementById('ideas-data').textContent);
+            if (Array.isArray(serverIdeas)) {
+                serverIdeas.forEach(function(idea) {
+                    DB.iot.push({
+                        id: "db_" + idea.id,
+                        title: { en: idea.title, ta: idea.title },
+                        img: idea.image_path,
+                        problem: { en: idea.problem, ta: idea.problem },
+                        solution: { en: idea.solution, ta: idea.solution },
+                        components: { en: idea.components ? idea.components.split(',') : [], ta: idea.components ? idea.components.split(',') : [] },
+                        steps: { en: idea.how_it_works ? idea.how_it_works.split('\n') : [], ta: idea.how_it_works ? idea.how_it_works.split('\n') : [] },
+                        link: idea.youtube_link,
+                        tags: idea.tags
+                    });
+                });
+            }
+            
+            // Parse My Ideas
+            var myIdeasData = JSON.parse(document.getElementById('my-ideas-data') ? document.getElementById('my-ideas-data').textContent : '[]');
+        } catch (e) {
+            console.error("Error parsing server ideas:", e);
+        }
+
+    // --- State ---
+    let currentLang = 'en';
+
+    // --- Functions ---
+    function setLang(lang) {
+        currentLang = lang;
+        // Update Buttons
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+        
+        // Update Static Text
+        document.getElementById('page-title').innerText = DB.text[lang].title;
+        document.getElementById('page-subtitle').innerText = DB.text[lang].subtitle;
+        document.getElementById('txt-cultivation').innerText = DB.text[lang].cultivation;
+        document.getElementById('txt-iot').innerText = DB.text[lang].iot;
+
+        // Re-render
+        renderCultivation();
+        renderIoT();
+    }
+
+    function showModule(mod) {
+        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-' + mod).classList.add('active');
+        document.getElementById('module-cultivation').style.display = 'none';
+        document.getElementById('module-iot').style.display = 'none';
+        document.getElementById('module-' + mod).style.display = 'block';
+    }
+
+    function renderCultivation() {
+        const crop = document.getElementById('cropSelect').value;
+        const data = DB.crops[crop];
+        const container = document.getElementById('cultivation-container');
+        
+        // Set Hero Image
+        document.getElementById('hero-bg').style.background =
+                                       'url(/static/images/pk.jpeg)';
+
+
+        // All 8 Steps now mapped to images
+        // If image is missing, it will show a broken image icon (User needs to download)
+        // Asset Names: land.png, seed.png, sow.png, transplant.png, water.png, fertilizer.png, pest.png, harvest.png
+        const steps = ["land", "seed", "sow", "transplant", "water", "fertilizer", "pest", "harvest"];
+        
+        let html = '';
+
+        DB.text[currentLang].stages.forEach((stage, index) => {
+            const content = data.content[currentLang][index];
+            const imgName = steps[index];
+            const imgPath = `{{ url_for('static', filename='img/ideas/') }}${imgName}.png`;
+            
+            html += `
+            <div class="process-step">
+                <div class="step-visual">
+                    <img src="${imgPath}" class="step-img-circle" style="border-radius:10px; background:#fff;" alt="${stage}">
+                    <div class="mt-2 font-weight-bold text-muted small">Step ${index + 1}</div>
+                </div>
+                <div class="step-card">
+                    <h5 class="font-weight-bold text-success mb-2">${stage}</h5>
+                    <p class="mb-0 text-dark" style="font-size: 1.05rem; line-height: 1.6;">${content}</p>
+                </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderIoT() {
+        const container = document.getElementById('iot-container');
+        let html = '';
+        
+        DB.iot.forEach((idea, index) => {
+            html += `
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="iot-card-wrapper" onclick="openIoTModal(${index})">
+                    <div class="iot-card-img" style="background-image: url('${idea.img}');">
+                        <div style="position:absolute; bottom:10px; right:10px; background:white; padding:5px 10px; border-radius:20px; font-weight:bold; font-size:0.8rem; box-shadow:0 2px 5px rgba(0,0,0,0.2);">
+                            <i class="fa fa-info-circle mr-1"></i> Details
+                        </div>
+                    </div>
+                    <div class="iot-card-body">
+                        <h5 class="font-weight-bold mb-1 text-dark">${idea.title[currentLang]}</h5>
+                        <p class="text-muted small mb-0 text-uppercase" style="letter-spacing:1px; font-weight:600;">Click for Project Guide</p>
+                    </div>
+                </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function openIoTModal(idx) {
+        const idea = DB.iot[idx];
+        const lang = currentLang;
+
+        document.getElementById('modalTitle').innerText = idea.title[lang];
+        document.getElementById('modalProblem').innerText = idea.problem[lang];
+        document.getElementById('modalSolution').innerText = idea.solution[lang];
+        
+        // Components
+        let compsHtml = "";
+        idea.components[lang].forEach(c => compsHtml += `<li><i class="fa fa-microchip mr-2 text-primary"></i>${c}</li>`);
+        document.getElementById('modalComponents').innerHTML = compsHtml;
+
+        // Steps
+        let stepsHtml = "";
+        idea.steps[lang].forEach((s, i) => stepsHtml += `<li class="mb-2"><span class="font-weight-bold text-dark">${i+1}.</span> ${s}</li>`);
+        document.getElementById('modalSteps').innerHTML = stepsHtml;
+
+        // Tags
+        // Tags Parsing
+        const tags = idea.tags;
+        let tagsHtml = '';
+
+        if (typeof tags === 'object' && tags !== null) {
+            // Static Objects (Legacy)
+             tagsHtml = `
+                <span class="iot-tag-badge"><i class="fa fa-money mr-1"></i> ${tags.cost}</span>
+                <span class="iot-tag-badge"><i class="fa fa-wrench mr-1"></i> ${tags.skill}</span>
+                <span class="iot-tag-badge"><i class="fa fa-bolt mr-1"></i> ${tags.power}</span>
+                <span class="iot-tag-badge"><i class="fa fa-wifi mr-1"></i> ${tags.net}</span>
+            `;
+        } else if (typeof tags === 'string') {
+            // String format from DB (e.g. "Cost:500, Skill:Easy")
+            // Split by comma
+            let parts = tags.split(',');
+            parts.forEach(part => {
+                part = part.trim();
+                let icon = 'fa-tag';
+                let badgeClass = 'secondary';
+                
+                // Heuristic for icons
+                if(part.toLowerCase().includes('cost') || part.includes('₹') || part.includes('$')) icon = 'fa-money';
+                else if(part.toLowerCase().includes('skill')) icon = 'fa-wrench';
+                else if(part.toLowerCase().includes('power') || part.toLowerCase().includes('battery') || part.toLowerCase().includes('solar')) icon = 'fa-bolt';
+                else if(part.toLowerCase().includes('wifi') || part.toLowerCase().includes('net')) icon = 'fa-wifi';
+                else if(part.toLowerCase().includes('arduino') || part.toLowerCase().includes('esp')) icon = 'fa-microchip';
+                
+                tagsHtml += `<span class="iot-tag-badge"><i class="fa ${icon} mr-1"></i> ${part}</span>`;
+            });
+            
+            if(!tagsHtml) tagsHtml = '<span class="text-muted">No tags specified</span>';
+        }
+        
+        document.getElementById('modalTags').innerHTML = tagsHtml;
+
+        // Link
+        document.getElementById('modalLink').href = idea.link;
+
+        $('#iotModal').modal('show');
+    }
+
+    // Open Modal for "My Ideas"
+    function openMyIdeaModal(dbId) {
+        // Find idea in myIdeasData
+        let idea = myIdeasData.find(i => i.id == dbId);
+        if(!idea) return;
+        
+        let lang = 'en'; // Default to EN for DB ideas as they don't have multi-language support yet in this context
+        
+        document.getElementById('modalTitle').innerText = idea.title;
+        document.getElementById('modalProblem').innerText = idea.problem;
+        document.getElementById('modalSolution').innerText = idea.solution;
+        
+        // Components
+        let compsHtml = "";
+        let comps = idea.components ? idea.components.split(',') : [];
+        comps.forEach(c => compsHtml += `<li><i class="fa fa-microchip mr-2 text-primary"></i>${c}</li>`);
+        document.getElementById('modalComponents').innerHTML = compsHtml;
+
+        // Steps
+        let stepsHtml = "";
+        let steps = idea.how_it_works ? idea.how_it_works.split('\n') : [];
+        steps.forEach((s, i) => stepsHtml += `<li class="mb-2"><span class="font-weight-bold text-dark">${i+1}.</span> ${s}</li>`);
+        document.getElementById('modalSteps').innerHTML = stepsHtml;
+
+        // Reuse tag logic by calling a helper or just executing similar logic
+        // For simplicity, we'll assign to the DB.iot structure temporarily or just run logic here.
+        // Let's copy the tag logic here since we need to pass 'tags' string
+        
+        const tags = idea.tags;
+        let tagsHtml = '';
+        if (typeof tags === 'string') {
+            let parts = tags.split(',');
+            parts.forEach(part => {
+                part = part.trim();
+                let icon = 'fa-tag';
+                
+                if(part.toLowerCase().includes('cost') || part.includes('₹')) icon = 'fa-money';
+                else if(part.toLowerCase().includes('skill')) icon = 'fa-wrench';
+                else if(part.toLowerCase().includes('power') || part.toLowerCase().includes('battery')) icon = 'fa-bolt';
+                else if(part.toLowerCase().includes('arduino')) icon = 'fa-microchip';
+                
+                tagsHtml += `<span class="iot-tag-badge"><i class="fa ${icon} mr-1"></i> ${part}</span>`;
+            });
+        }
+        document.getElementById('modalTags').innerHTML = tagsHtml;
+        
+        document.getElementById('modalLink').href = idea.youtube_link;
+        $('#iotModal').modal('show');
+    }
+
+    // Init
+    window.onload = function() {
+        renderCultivation();
+        renderIoT();
+    };
+
+</script>
+{% endblock %}

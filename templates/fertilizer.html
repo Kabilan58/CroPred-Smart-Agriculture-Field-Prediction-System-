@@ -1,0 +1,141 @@
+{% extends 'layout.html' %} {% block body %}
+
+<div class="page-container">
+    <div class="page-header">
+        <h2 class="page-title gradient-text">Fertilizer Suggestion</h2>
+        <p class="page-subtitle">Get informed advice on the best fertilizer for your soil condition.</p>
+    </div>
+
+    <div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+          {% if error %}
+          <div class="alert alert-danger" style="margin-bottom: 20px; color: #721c24; background-color: #f8d7da; border-color: #f5c6cb; padding: 15px; border-radius: 12px;">
+            <strong>Error:</strong> {{ error }}
+          </div>
+          {% endif %}
+          
+          <form method="POST" action="{{ url_for('fert_recommend') }}">
+            
+            <!-- Input Method Toggle -->
+            <div class="row" style="margin-bottom: 20px; justify-content: center;">
+                <div class="col-md-12 text-center">
+                    <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                        <label class="btn btn-outline-success active" onclick="toggleInputMethod('manual')">
+                            <input type="radio" name="inputMethod" id="option1" value="manual" checked> Enter Nutrient Data
+                        </label>
+                        <label class="btn btn-outline-success" onclick="toggleInputMethod('soil')">
+                            <input type="radio" name="inputMethod" id="option2" value="soil"> Select Soil Type
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nutrient Inputs -->
+            <div id="nutrient-inputs" class="row" style="margin-bottom: 20px;">
+                <div class="col-md-4">
+                    <label for="Nitrogen" class="small display-block">Nitrogen</label>
+                    <input type="number" class="form-control-modern" id="Nitrogen" name="nitrogen" placeholder="e.g. 50" required />
+                </div>
+                <div class="col-md-4">
+                    <label for="Phosphorous" class="small display-block">Phosphorous</label>
+                    <input type="number" class="form-control-modern" id="Phosphorous" name="phosphorous" placeholder="e.g. 50" required />
+                </div>
+                <div class="col-md-4">
+                    <label for="Pottasium" class="small display-block">Pottasium</label>
+                    <input type="number" class="form-control-modern" id="Pottasium" name="pottasium" placeholder="e.g. 50" required />
+                </div>
+            </div>
+
+            <!-- Soil Type Input (Hidden by default) -->
+            <div id="soil-input" class="row" style="margin-bottom: 20px; display: none;">
+                <div class="col-12">
+                    <label for="SoilType" class="small display-block">Soil Type</label>
+                    <select class="form-control-modern" id="SoilType" name="soilType">
+                        <option value="" selected disabled>Select Soil Type</option>
+                        <option value="clayey">Clayey</option>
+                        <option value="sandy">Sandy</option>
+                        <option value="loamy">Loamy</option>
+                        <option value="black">Black</option>
+                        <option value="red">Red</option>
+                        <option value="alluvial">Alluvial</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row" style="margin-bottom: 20px;">
+                <div class="col-12">
+                   <label for="crop" class="small display-block">Crop you want to grow</label>
+                   <select name="cropname" class="form-control-modern" id="crop" required>
+                        <option selected disabled>Select crop</option>
+                        <option>rice</option>
+                        <option>maize</option>
+                        <option>chickpea</option>
+                        <option>kidneybeans</option>
+                        <option>pigeonpeas</option>
+                        <option>mothbeans</option>
+                        <option>mungbean</option>
+                        <option>blackgram</option>
+                        <option>lentil</option>
+                        <option>pomegranate</option>
+                        <option>banana</option>
+                        <option>mango</option>
+                        <option>grapes</option>
+                        <option>watermelon</option>
+                        <option>muskmelon</option>
+                        <option>apple</option>
+                        <option>orange</option>
+                        <option>papaya</option>
+                        <option>coconut</option>
+                        <option>cotton</option>
+                        <option>jute</option>
+                        <option>coffee</option>
+                   </select>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button type="submit" class="btn-modern" style="min-width: 200px;">Get Recommendation</button>
+            </div>
+          </form>
+    </div>
+</div>
+</div>
+
+<script>
+    function toggleInputMethod(method) {
+        const nutrientInputs = document.getElementById('nutrient-inputs');
+        const soilInput = document.getElementById('soil-input');
+        const nitrogen = document.getElementById('Nitrogen');
+        const phosphorous = document.getElementById('Phosphorous');
+        const pottasium = document.getElementById('Pottasium');
+        const soilType = document.getElementById('SoilType');
+        
+        // Update styling for radio buttons
+        const labels = document.querySelectorAll('.btn-group-toggle label');
+        labels.forEach(label => {
+            if (label.querySelector('input').value === method) {
+                label.classList.add('active');
+            } else {
+                label.classList.remove('active');
+            }
+        });
+
+        if (method === 'manual') {
+            nutrientInputs.style.display = 'flex';
+            soilInput.style.display = 'none';
+            
+            nitrogen.required = true;
+            phosphorous.required = true;
+            pottasium.required = true;
+            soilType.required = false;
+        } else {
+            nutrientInputs.style.display = 'none';
+            soilInput.style.display = 'flex';
+            
+            nitrogen.required = false;
+            phosphorous.required = false;
+            pottasium.required = false;
+            soilType.required = true;
+        }
+    }
+</script>
+{% endblock %}

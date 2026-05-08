@@ -1,0 +1,26 @@
+flask>=3.0.0
+flask-sqlalchemy>=3.1.0
+flask-login>=0.6.3
+flask-bcrypt>=1.0.1
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0
+requests>=2.31.0
+Pillow>=10.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+matplotlib>=3.7.0
+python-dotenv>=1.0.0
+gunicorn>=21.2.0
+google-genai>=0.2.0
+openai
+groq
+werkzeug>=3.0.0
+sqlalchemy>=2.0.0
+scipy>=1.10.0
+markupsafe>=2.1.0
+flask-socketio>=5.3.0
+eventlet>=0.33.0
+# Hardware Dependencies (Install on Raspberry Pi only - see requirements-hw.txt)
+# adafruit-circuitpython-dht>=3.7.0
+# RPi.GPIO>=0.7.0

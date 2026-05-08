@@ -1,0 +1,89 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('static', filename='game/style.css') }}">
+<style>
+    /* Override or add specific styles for the game page inside the layout */
+    .game-container-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        background: url("{{ url_for('static', filename='images/farm_background.jpg') }}") no-repeat center;
+        background-size: cover;
+        padding: 40px 0;
+    }
+    
+    /* Ensure the game overlay from style.css doesn't conflict with layout */
+    #gameOverlay {
+        position: relative; /* Changed from fixed to relative for integration */
+        background: rgba(255, 255, 255, 0.1); 
+        backdrop-filter: blur(5px);
+        inset: auto;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .game-card {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+</style>
+
+<div class="game-container-wrapper">
+    <div id="gameOverlay" class=""> <!-- Removed hidden class -->
+      <div class="game-card">
+        <h2>🌱 Irrigation Timing Challenge</h2>
+        <p class="subtitle">Click the stressed (red) crop zone before it withers!</p>
+    
+        <div class="grid">
+          <div class='zone' id="zone0"></div>
+          <div class='zone' id="zone1"></div>
+          <div class='zone' id="zone2"></div>
+          <div class='zone' id="zone3"></div>
+          <div class='zone' id="zone4"></div>
+          <div class='zone' id="zone5"></div>
+          <div class='zone' id="zone6"></div>
+          <div class='zone' id="zone7"></div>
+          <div class='zone' id="zone8"></div>
+        </div>
+    
+        <div class="info">
+          <span id="status">Monitoring field...</span>
+        </div>
+        <div class="info">
+            <span id="score">Score: 0</span>
+            <span id="accuracy">Accuracy: 0%</span>
+            <span id="timer">2:00</span>
+        </div>
+    
+        <button onclick="exitGame()"> EXIT </button>
+    
+        <div class="mt-3">
+             <small class="license text-muted">
+              Interactive Irrigation Logic Module
+            </small>
+        </div>
+      </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='game/app.js') }}"></script>
+<script>
+    // Initialize game on load
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof startGame === 'function') {
+            startGame();
+        }
+    });
+
+    function exitGame() {
+        if (typeof closeGame === 'function') {
+            closeGame();
+        }
+        // Set flag to skip startup animation on index page
+        sessionStorage.setItem('navigated_from_subpage', 'true');
+        window.location.href = "{{ url_for('home') }}";
+    }
+</script>
+{% endblock %}

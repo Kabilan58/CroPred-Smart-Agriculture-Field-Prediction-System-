@@ -1,0 +1,16 @@
+INSTALL REQ:
+
+conda create -n cropred python=3.11.9
+conda activate cropred
+pip install -r requirements.txt
+
+RUN:
+
+python app.py
+
+
+DATASET:
+
+plantvillage dataset (source- 'kaggle') 
+
+and extract the font and geo folder on //static global folder and inside //data folder 

@@ -1,0 +1,341 @@
+{% extends 'layout.html' %} {% block body %}
+
+<style>
+  .result-container {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 0;
+    background: #f8f9fa;
+  }
+
+  .result-card {
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 3rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 900px;
+    width: 100%;
+    border: 1px solid #e9ecef;
+  }
+
+  .result-title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    color: #323648;
+    border-bottom: 3px solid #dc3545;
+    padding-bottom: 1rem;
+    display: inline-block;
+  }
+
+  .result-content {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #212529;
+    text-align: left;
+    background: #f8f9fa;
+    padding: 2rem;
+    border-radius: 10px;
+    border-left: 4px solid #dc3545;
+    font-weight: 700;
+  }
+
+  .result-content p {
+    margin-bottom: 1rem;
+    color: #212529;
+    font-weight: 700;
+  }
+
+  .result-content ul,
+  .result-content ol {
+    margin-left: 1.5rem;
+    color: #212529;
+    font-weight: 700;
+  }
+
+  .result-content li {
+    margin-bottom: 0.8rem;
+    color: #212529;
+    font-weight: 700;
+  }
+
+  .result-content strong {
+    color: #dc3545;
+    font-weight: 900;
+  }
+
+  .result-content * {
+    font-weight: 700;
+  }
+
+  .tamil-translate-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  .tamil-translate-btn:active {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    .result-container {
+      padding: 2rem 1rem;
+    }
+
+    .result-card {
+      padding: 2rem 1.5rem;
+      margin: 1rem;
+    }
+
+    .result-title {
+      font-size: 1.5rem;
+    }
+
+    .result-content {
+      font-size: 1rem;
+      padding: 1.5rem;
+    }
+  }
+</style>
+
+<div class="result-container">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-md-12">
+        <div class="result-card">
+          <h2 class="result-title">Disease Detection Result</h2>
+          <div class="result-content" id="disease-content">
+            {{ prediction }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI-Advise Section (Premium Design) -->
+{% if ai_advice %}
+<style>
+  /* Premium AI Card Design - Glassmorphism & Gradient */
+  .ai-premium-container {
+    margin-top: 40px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 0;
+    box-shadow: 0 10px 40px rgba(142, 68, 173, 0.15);
+    border: 1px solid rgba(142, 68, 173, 0.1);
+    max-width: 900px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-premium-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 50px rgba(142, 68, 173, 0.2);
+  }
+
+  /* Header Section */
+  .ai-premium-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ai-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: white;
+  }
+
+  .ai-icon-large {
+    font-size: 28px;
+    background: rgba(255, 255, 255, 0.2);
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    backdrop-filter: blur(5px);
+  }
+
+  .ai-title-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ai-title-main {
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-title-sub {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    font-weight: 400;
+  }
+
+  /* Content Body */
+  .ai-content-body {
+    padding: 30px;
+  }
+
+  .ai-headline-premium {
+    font-size: 1.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 15px;
+  }
+
+  .ai-explanation-premium {
+    font-size: 1.05rem;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 25px;
+    padding-left: 15px;
+    border-left: 4px solid #764ba2;
+  }
+
+  /* Action Steps Grid */
+  .ai-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  .ai-action-card {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .ai-action-card:hover {
+    background: white;
+    border-color: #764ba2;
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  }
+
+  .ai-step-number {
+    background: #764ba2;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .ai-step-text {
+    color: #444;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  /* Warning Section */
+  .ai-warning-premium {
+    background: #fff5f5;
+    border-radius: 10px;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid #feb2b2;
+    color: #c0392b;
+  }
+
+  .war-icon {
+    font-size: 20px;
+  }
+</style>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="ai-premium-container">
+      <!-- Header -->
+      <div class="ai-premium-header">
+        <div class="ai-brand">
+          <div class="ai-icon-large">🤖</div>
+          <div class="ai-title-text">
+            <span class="ai-title-main">AI-Advise Intelligence</span>
+            <span class="ai-title-sub">Powered by OpenAI Logic Layer</span>
+          </div>
+        </div>
+        <button
+          onclick="toggleAppLanguage()"
+          class="btn btn-sm btn-light"
+          style="border-radius: 20px; font-weight: 700; color: #764ba2"
+        >
+          {{ 'தமிழ் (TA)' if session.get('language') == 'en' else 'ENGLISH (EN)'
+          }}
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="ai-content-body">
+        <div class="ai-headline-premium">{{ ai_advice.headline }}</div>
+
+        <div class="ai-explanation-premium">{{ ai_advice.explanation }}</div>
+
+        {% if ai_advice.action_steps %}
+        <h5
+          style="
+            color: #444;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+          "
+        >
+          Recommended Actions
+        </h5>
+        <div class="ai-actions-grid">
+          {% for step in ai_advice.action_steps %}
+          <div class="ai-action-card">
+            <div class="ai-step-number">{{ loop.index }}</div>
+            <div class="ai-step-text">{{ step }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %} {% if ai_advice.warnings %}
+        <div class="ai-warning-premium">
+          <span class="war-icon">⚠️</span>
+          <span><strong>Safety Note:</strong> {{ ai_advice.warnings }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Tamil Translation Floating Button -->
+
+<script>
+  // No client-side translation needed for main result as per request
+</script>
+
+{% endblock %}

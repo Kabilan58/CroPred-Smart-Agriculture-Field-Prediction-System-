@@ -1,0 +1,253 @@
+/* IoT V2 - Futuristic Glassmorphism Theme */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+  --neon-blue: #00f2ff;
+  --neon-green: #00ff88;
+  --neon-red: #ff4d4d;
+  --dark-panel: #1a1a2e;
+  --text-main: #16213e;
+  --text-muted: #535c68;
+}
+
+body.iot-mode {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+}
+
+/* --- Layout Grid --- */
+.iot-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: 20px;
+  padding: 20px;
+  height: calc(100vh - 70px); /* Adjust for navbar */
+  overflow: hidden;
+}
+
+/* --- Panels --- */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 20px;
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  transition: all 0.3s ease;
+}
+
+.glass-panel:hover {
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.25);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding-bottom: 10px;
+}
+
+.panel-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* --- Sensor Cards (Overview) --- */
+.sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
+}
+
+.sensor-card {
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 15px;
+  padding: 15px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.sensor-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 10px 0;
+  color: var(--text-main);
+}
+
+.sensor-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sensor-icon {
+  font-size: 1.5rem;
+  color: #4a69bd;
+  margin-bottom: 5px;
+}
+
+/* Dynamic Borders based on state (JS will toggle classes) */
+.sensor-card.normal {
+  border-bottom: 4px solid var(--neon-green);
+}
+.sensor-card.warning {
+  border-bottom: 4px solid #f1c40f;
+}
+.sensor-card.critical {
+  border-bottom: 4px solid var(--neon-red);
+  animation: pulse-border 1s infinite;
+}
+
+@keyframes pulse-border {
+  0% {
+    border-color: var(--neon-red);
+    box-shadow: 0 0 0px var(--neon-red);
+  }
+  50% {
+    border-color: transparent;
+    box-shadow: 0 0 10px var(--neon-red);
+  }
+  100% {
+    border-color: var(--neon-red);
+    box-shadow: 0 0 0px var(--neon-red);
+  }
+}
+
+/* --- Device Controls --- */
+.device-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.device-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+/* Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: var(--neon-green);
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(24px);
+  -ms-transform: translateX(24px);
+  transform: translateX(24px);
+}
+
+/* --- AI Advisor --- */
+.ai-advisor-panel {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(240, 248, 255, 0.9)
+  );
+  border-left: 5px solid #4a69bd;
+}
+
+.ai-message {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #2c3e50;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.stress-meter {
+  height: 10px;
+  background: #e0e0e0;
+  border-radius: 5px;
+  margin: 15px 0;
+  overflow: hidden;
+}
+
+.stress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(
+    90deg,
+    var(--neon-green),
+    #f1c40f,
+    var(--neon-red)
+  );
+  transition: width 1s ease-in-out;
+}
+
+/* --- Responsive --- */
+@media (max-width: 1200px) {
+  .iot-grid {
+    grid-template-columns: 1fr 300px;
+    grid-template-rows: auto auto;
+    overflow-y: auto;
+    height: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .iot-grid {
+    grid-template-columns: 1fr;
+  }
+}

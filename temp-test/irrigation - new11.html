@@ -1,0 +1,1485 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+
+<style>
+/* Scoped styles for Irrigation Planner - using strict naming to avoid conflicts */
+.irr-wrapper {
+  /* Reset basics within this wrapper to ensure consistency */
+  box-sizing: border-box;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #1f2937;
+  line-height: 1.5;
+  background-color: #f4faf6; /* Light background for the whole section */
+  min-height: 100vh;
+  padding-bottom: 50px;
+}
+
+.irr-wrapper * {
+  box-sizing: border-box;
+}
+
+/* Variables Scope */
+.irr-wrapper {
+  --irr-bg: #f4faf6;
+  --irr-panel: #ffffff;
+  --irr-text: #1f2937;
+  --irr-muted: #6b7280;
+  --irr-accent: #16a34a;
+  --irr-accent-soft: #dcfce7;
+  --irr-border: #e5e7eb;
+  --irr-danger: #dc2626;
+  --irr-warning: #f59e0b;
+  --irr-safe: #10b981;
+  --irr-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+.irr-container {
+  max-width: 1200px;   /* reduce from 1400 */
+  margin-left: auto;
+  margin-right: auto;
+  padding: 32px 16px;
+  overflow-x: hidden; /* prevents right cut-off */
+}
+
+
+/* HEADER */
+.irr-header {
+  text-align: center;
+  margin-bottom: 40px;
+  animation: fadeInDown 0.8s ease-out;
+}
+
+.irr-header h1 {
+  font-size: 2.5rem;
+  margin: 0 0 15px 0;
+  font-weight: 800;
+  color: var(--irr-accent);
+  letter-spacing: -0.02em;
+}
+
+.irr-subtitle {
+  font-size: 1.1rem;
+  color: #4b5563;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.irr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+}
+
+
+@media(max-width: 992px) {
+  .irr-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* CARD STYLES */
+.irr-card {
+  background: var(--irr-panel);
+  border-radius: 20px;
+  border: 1px solid var(--irr-border);
+  box-shadow: var(--irr-shadow);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  margin-bottom: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.irr-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+.irr-card-header {
+  padding: 20px 25px;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Theme Colors */
+.theme-green .irr-card-header { background: linear-gradient(135deg, #16a34a, #22c55e); }
+.theme-blue .irr-card-header { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+.theme-purple .irr-card-header { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+.theme-orange .irr-card-header { background: linear-gradient(135deg, #f97316, #fb923c); }
+
+.irr-card-body {
+  padding: 25px;
+  flex: 1;
+}
+
+/* FORM ELEMENTS */
+.irr-form-group {
+  margin-bottom: 20px;
+}
+
+.irr-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--irr-text);
+}
+
+.irr-input, .irr-select {
+  width: 100%;
+  background: #f9fafb;
+  border: 1px solid var(--irr-border);
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 1rem;
+  color: var(--irr-text);
+  transition: all 0.2s;
+  height: auto;
+}
+
+.irr-input:focus, .irr-select:focus {
+  outline: none;
+  border-color: var(--irr-accent);
+  box-shadow: 0 0 0 4px var(--irr-accent-soft);
+  background: #fff;
+}
+
+.irr-row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.irr-col {
+  flex: 1;
+  min-width: 120px;
+}
+
+/* BUTTONS */
+.irr-btn {
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none !important;
+  line-height: 1.5;
+}
+
+.irr-btn:active {
+  transform: scale(0.98);
+}
+
+.irr-btn-primary {
+  background: var(--irr-accent);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+}
+.irr-btn-primary:hover {
+  background: #15803d;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+}
+
+.irr-btn-secondary {
+  background: #fff;
+  border: 1px solid var(--irr-border);
+  color: var(--irr-text);
+}
+.irr-btn-secondary:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.irr-btn-danger {
+  background: var(--irr-danger);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+}
+.irr-btn-danger:hover {
+  background: #b91c1c;
+}
+
+
+/* UTILS */
+.irr-badge {
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.irr-hint {
+  font-size: 0.85rem;
+  color: var(--irr-muted);
+  margin-top: 6px;
+}
+
+/* CHART & TABLE */
+.irr-chart-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 20px 0;
+  background: #f8fafc;
+  border-radius: 16px;
+  border: 1px solid var(--irr-border);
+  padding: 10px;
+  min-height: 250px;
+}
+
+.irr-card,
+.irr-chart-wrapper,
+canvas {
+  max-width: 100%;
+}
+
+
+.irr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-top: 15px;
+}
+.irr-table td, .irr-table th {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--irr-border);
+}
+.irr-table th {
+  font-weight: 600;
+  color: var(--irr-muted);
+}
+
+/* ANIMATIONS */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom Switch */
+.irr-switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 28px;
+}
+.irr-switch input { opacity: 0; width: 0; height: 0; }
+.irr-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #ccc;
+  transition: .4s;
+  border-radius: 34px;
+}
+.irr-slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+input:checked + .irr-slider { background-color: var(--irr-accent); }
+input:checked + .irr-slider:before { transform: translateX(22px); }
+
+
+/* --- MIGRATED SPECIFIC STYLES FOR MODULE 2 & 4 --- */
+
+/* Tooltip */
+.irr-tooltip-icon {
+  position: relative;
+  cursor: help;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 12px;
+  background: #e5e7eb;
+  border-radius: 50%;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.irr-tooltip-icon .irr-tt {
+  visibility: hidden;
+  width: 220px;
+  background-color: #1f2937;
+  color: #fff;
+  text-align: center;
+  border-radius: 8px;
+  padding: 8px;
+  position: absolute;
+  z-index: 10;
+  bottom: 130%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 0.8rem;
+  font-weight: normal;
+  pointer-events: none;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.irr-tooltip-icon:hover .irr-tt {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Stress Animations */
+.stress-glow {
+  box-shadow: 0 0 20px rgba(220, 38, 38, 0.4);
+  animation: irr-pulse-glow 2s infinite;
+  border-color: var(--irr-danger) !important;
+}
+
+@keyframes irr-pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.4); }
+  50% { box-shadow: 0 0 35px rgba(220, 38, 38, 0.7); }
+}
+
+.stress-alert {
+  background-color: #fef2f2 !important;
+  border: 1px solid var(--irr-danger) !important;
+  color: var(--irr-danger) !important;
+  animation: irr-pulse-border 2s infinite;
+}
+
+@keyframes irr-pulse-border {
+  0%, 100% { border-color: var(--irr-danger); }
+  50% { border-color: #f87171; }
+}
+
+.stress-pulse {
+  animation: irr-pulse-text 1.5s infinite;
+  color: var(--irr-danger) !important;
+  font-weight: 700;
+}
+
+@keyframes irr-pulse-text {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+/* Risk Visuals in Table */
+.tr-safe td { background-color: #f0fdf4; color: var(--irr-safe); font-weight: 600; }
+.tr-warning td { background-color: #fffbeb; color: var(--irr-warning); font-weight: 600; }
+.tr-stress td { background-color: #fef2f2; color: var(--irr-danger); font-weight: 700; }
+
+/* Zones */
+.irr-preview-canvas {
+  background: #f9fafb;
+  border-radius: 16px;
+  border: 1px solid var(--irr-border);
+  width: 100%;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.irr-zones-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+@media(min-width: 768px) {
+  .irr-zones-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.irr-zone-card {
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid var(--irr-border);
+  font-size: 0.95rem;
+}
+
+.irr-legend-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.irr-legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* History Modal */
+.irr-modal-overlay {
+  display: none; 
+  position: fixed; 
+  inset: 0; 
+  background: rgba(0,0,0,0.5); 
+  z-index: 10000; 
+  align-items: center; 
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.irr-modal-content {
+  background: white; 
+  border-radius: 20px; 
+  padding: 30px; 
+  max-width: 800px; 
+  max-height: 80vh; 
+  overflow-y: auto; 
+  width: 90%;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* History Card Styles */
+.history-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  font-family: 'Inter', sans-serif;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.history-date {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin-bottom: 4px;
+}
+
+.history-meta {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin-bottom: 24px;
+}
+
+.history-btn-preview {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.history-btn-preview:hover {
+  background-color: #1d4ed8;
+}
+
+.history-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.history-stat-box {
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #fff;
+  border: 1px solid #f1f5f9; /* Subtle border for layout */
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05); /* Slight lift */
+}
+
+/* Custom left borders matching the design */
+.box-irrigate { border-left: 4px solid #ef4444; }
+.box-delay    { border-left: 4px solid #f59e0b; }
+.box-skip     { border-left: 4px solid #10b981; }
+
+.stat-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 1rem;
+  color: #475569;
+}
+
+.stat-percent {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.water-saved-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0e7490;
+  font-weight: 600;
+  font-size: 1rem;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+@media (max-width: 640px) {
+  .history-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+
+<div class="irr-wrapper">
+  <div class="irr-container">
+    
+    <!-- HEADER -->
+    <div class="irr-header">
+      <h1>💧 Irrigation Planner — For Areas</h1>
+      <div class="irr-subtitle">
+        Optimize water usage by calculating crop water requirements, developing precise scheduling, forecasting future soil moisture, and defining distinct zone planning.
+      </div>
+    </div>
+
+    <!-- GLOBAL CONTROLS -->
+    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+      
+      <!-- Weekly Toggle -->
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-weight: 600; font-size: 0.95rem;">Show weekly needs</span>
+        <label class="irr-switch">
+          <input type="checkbox" id="weeklyToggle">
+          <span class="irr-slider"></span>
+        </label>
+      </div>
+
+      <!-- Beginner Toggle -->
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-weight: 600; font-size: 0.95rem;">Beginner Mode</span>
+        <label class="irr-switch">
+          <input type="checkbox" id="beginnerToggle">
+          <span class="irr-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div id="beginnerBanner" class="irr-card" style="display: none; background: #ecfdf5; border-color: #d1fae5; margin-bottom: 25px;">
+      <div style="padding: 15px; display: flex; align-items: center; gap: 15px; color: #065f46;">
+        <span style="font-size: 1.5rem;">👋</span>
+        <span style="font-weight: 600;">Beginner mode is ON — simplified summaries, big buttons, and helpful tips are shown.</span>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="irr-grid">
+      
+      <!-- LEFT COLUMN -->
+      <div style="display: flex; flex-direction: column; gap: 30px;">
+        
+        <!-- MODULE 1: WATER CALCULATOR -->
+         <div class="irr-card theme-green">
+           <div class="irr-card-header">
+             <span>1. Water Requirement</span>
+           </div>
+           <div class="irr-card-body">
+             <div class="irr-row">
+               <div class="irr-col">
+                 <label class="irr-label">Crop Type
+                    <span class="irr-tooltip-icon">?
+                      <span class="irr-tt">Crop water base (mm/day) is used with soil & growth multipliers.</span>
+                    </span>
+                 </label>
+                 <select id="cropSelect" class="irr-select">
+                   <option>Rice</option>
+                   <option>Wheat</option>
+                   <option>Maize</option>
+                   <option>Soybean</option>
+                   <option>Sugarcane</option>
+                   <option>Vegetables</option>
+                 </select>
+               </div>
+               <div class="irr-col">
+                 <label class="irr-label">Soil
+                    <span class="irr-tooltip-icon">?
+                      <span class="irr-tt">Soil texture affects how fast water drains.</span>
+                    </span>
+                 </label>
+                 <select id="soilSelect" class="irr-select">
+                   <option>Sand</option>
+                   <option>Loam</option>
+                   <option>Clay</option>
+                 </select>
+               </div>
+               <div class="irr-col">
+                  <label class="irr-label">Stage
+                    <span class="irr-tooltip-icon">?
+                      <span class="irr-tt">Growth stage changes crop water need.</span>
+                    </span>
+                  </label>
+                  <select id="stageSelect" class="irr-select">
+                    <option>Early</option>
+                    <option>Mid</option>
+                    <option>Late</option>
+                  </select>
+               </div>
+             </div>
+
+             <div class="irr-row" style="margin-top: 20px; align-items: flex-end;">
+               <div class="irr-col">
+                 <label class="irr-label">Field Area (m²)</label>
+                 <input type="number" id="areaInput" class="irr-input" value="1000" min="10">
+               </div>
+               <div class="irr-col" style="flex: 0 0 auto;">
+                 <button id="calcWaterBtn" class="irr-btn irr-btn-primary">Calculate</button>
+               </div>
+             </div>
+
+             <div style="margin-top: 25px; padding-top: 20px; border-top: 1px dashed var(--irr-border); display: flex; justify-content: space-between; align-items: center;">
+               <div>
+                 <div id="waterResultLarge" style="font-size: 1.5rem; font-weight: 800; color: var(--irr-text);">Awaiting input</div>
+                 <div class="irr-hint">Estimated water usage breakdown</div>
+               </div>
+               <div style="text-align: right;">
+                 <div class="irr-label" style="font-size: 0.8rem; margin-bottom: 4px;">Suggestion</div>
+                 <span id="waterAction" class="irr-badge" style="background: #f3f4f6;">—</span>
+               </div>
+             </div>
+           </div>
+         </div>
+
+         <!-- MODULE 2: SOIL MOISTURE FORECAST -->
+         <div class="irr-card theme-blue">
+            <div class="irr-card-header">
+              <span>2. Moisture Forecast</span>
+            </div>
+            <div class="irr-card-body">
+              <div class="irr-row">
+                <div class="irr-col">
+                  <label class="irr-label">Current (%)
+                    <span class="irr-tooltip-icon">?
+                       <span class="irr-tt">Soil moisture (0-100%). <br>30% is typical stress threshold.</span>
+                    </span>
+                  </label>
+                  <input type="number" id="tsMoisture" class="irr-input" value="45">
+                </div>
+                <div class="irr-col">
+                  <label class="irr-label">Daily Loss (ET)
+                     <span class="irr-tooltip-icon">?
+                        <span class="irr-tt">Evapotranspiration (mm/day)</span>
+                     </span>
+                  </label>
+                  <input type="number" id="tsEt" class="irr-input" value="5">
+                </div>
+                <div class="irr-col">
+                   <label class="irr-label">Daily Add (Irr)
+                     <span class="irr-tooltip-icon">?
+                        <span class="irr-tt">Planned irrigation (mm/day)</span>
+                     </span>
+                   </label>
+                   <input type="number" id="tsIrr" class="irr-input" value="4">
+                </div>
+                <div class="irr-col">
+                    <label class="irr-label">Threshold (%)</label>
+                    <input type="number" id="threshold" class="irr-input" value="30">
+                </div>
+              </div>
+
+              <div class="chart-wrapper animated" id="chartArea" style="position: relative; margin-top: 20px; padding: 10px; background: #f8fafc; border-radius: 12px; border: 1px solid var(--irr-border);">
+               <canvas id="forecastCanvas" style="width: 100%; height: 260px; display: block;"></canvas>
+                
+                <div id="chartOverlay" style="position: absolute; right: 15px; top: 15px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 8px; border: 1px solid var(--irr-border); font-size: 0.85rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                  <div id="trendShort" style="color: var(--irr-text); font-weight: 700;">—</div>
+                  <div id="stressDay" class="irr-hint" style="margin-top: 2px;">—</div>
+                </div>
+
+                <div style="margin-top: 10px; text-align: right;">
+                     <button id="downloadCsv" class="irr-btn irr-btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;">Download CSV</button>
+                </div>
+              </div>
+
+              <div style="margin-top: 20px;">
+                <div class="irr-label">7-Day Projection</div>
+                <div style="max-height: 200px; overflow-y: auto;">
+                    <table class="irr-table" id="forecastTable"></table>
+                </div>
+                <div id="forecastSummary" class="irr-card" style="margin-top: 15px; padding: 15px; background: #feffff; border: 1px solid #bae6fd; color: #075985;">
+                    Summary will appear here
+                </div>
+              </div>
+
+              <div class="irr-legend-row">
+                <span class="irr-label" style="margin-bottom: 0; margin-right: 10px;">Legend:</span>
+                <div style="display:flex; align-items:center;">
+                    <span class="irr-legend-dot" style="background:var(--irr-safe);"></span> Safe
+                </div>
+                <div style="display:flex; align-items:center;">
+                    <span class="irr-legend-dot" style="background:var(--irr-warning);"></span> Warning
+                </div>
+                <div style="display:flex; align-items:center;">
+                    <span class="irr-legend-dot" style="background:var(--irr-danger);"></span> Stress
+                </div>
+              </div>
+            </div>
+         </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div style="display: flex; flex-direction: column; gap: 30px;">
+        
+        <!-- MODULE 3: SMART SCHEDULING -->
+        <div class="irr-card theme-purple">
+          <div class="irr-card-header">
+            <span>3. Smart Scheduler</span>
+          </div>
+          <div class="irr-card-body">
+            <div class="irr-row">
+              <div class="irr-col">
+                <label class="irr-label">Soil Moisture (%)</label>
+                <input type="number" id="moistureInput" class="irr-input" value="45" min="0" max="100">
+              </div>
+              <div class="irr-col">
+                <label class="irr-label">Crop Demand</label>
+                <select id="demandSelect" class="irr-select">
+                  <option>Low</option>
+                  <option selected>Medium</option>
+                  <option>High</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+              <label class="irr-label">Hours since irrigation</label>
+              <input type="number" id="historyInput" class="irr-input" value="18">
+            </div>
+
+            <div style="margin-top: 25px; display: flex; align-items: center; justify-content: space-between;">
+              <button id="scheduleBtn" class="irr-btn irr-btn-primary" style="background-color: #7c3aed;">
+                Get Advisory
+              </button>
+              <div style="text-align: right;">
+                <span id="scheduleBadge" class="irr-badge" style="background: #f3f4f6;">—</span>
+                <div id="scheduleNote" class="irr-hint" style="max-width: 180px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 4: FIELD ZONING -->
+        <div class="irr-card theme-orange">
+          <div class="irr-card-header">
+            <span>4. Field Partition Analyzer</span>
+          </div>
+          <div class="irr-card-body">
+            
+            <div class="irr-row">
+                <div class="irr-col">
+                    <label class="irr-label">Upload Field Image</label>
+                    <input type="file" id="landUpload" class="irr-input" accept="image/*" style="padding: 9px;">
+                </div>
+                <div class="irr-col">
+                    <label class="irr-label">Total Area (m²)</label>
+                    <input type="number" id="knownArea" class="irr-input" placeholder="1200" min="1">
+                </div>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <button id="generateZonesBtn" class="irr-btn irr-btn-primary" style="width: 100%; justify-content: center; background-color: #ea580c;">
+                    Generate Zones
+                </button>
+                <div class="irr-hint" style="text-align: center;">Uses data from Modules 1-3 to create intelligent zones</div>
+            </div>
+
+            <div class="irr-preview-canvas" id="previewWrap">
+                <canvas id="previewCanvas" width="400" height="300" style="touch-action: none; max-width: 100%; max-height: 100%;"></canvas>
+                <div id="previewDisclaimer" style="position: absolute; bottom: 10px; left: 10px; right: 10px; background: rgba(0,0,0,0.7); color: #fff; padding: 6px; border-radius: 6px; font-size: 0.8rem; text-align: center; display: none;">
+                  ⚠️ Decision-based visualization only
+                </div>
+            </div>
+
+            <div id="zoneInfo" class="irr-label" style="text-align: center; margin-bottom: 15px; color: var(--irr-muted);">
+                Upload image and enter area to generate zones
+            </div>
+            
+            <div id="waterSavedInfo" style="background: #ecfeff; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: none; border: 1px solid #cffafe;">
+                <div style="font-weight: 700; color: #0891b2; margin-bottom: 4px;">💧 Estimated Water Saved</div>
+                <div id="waterSavedValue" style="font-size: 1.4rem; font-weight: 800; color: #0e7490;">—</div>
+            </div>
+
+            <div id="zonesGrid" class="irr-zones-grid"></div>
+
+            <div style="margin-top: 25px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button id="savePlanBtn" class="irr-btn irr-btn-primary" style="flex: 1;">Save Plan</button>
+                <button id="viewHistoryBtn" class="irr-btn irr-btn-secondary" style="flex: 1;">View History</button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div> <!-- End Main Grid -->
+
+  </div>
+</div>
+
+<!-- History Modal -->
+<div id="historyModal" class="irr-modal-overlay">
+  <div class="irr-modal-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h3 style="margin: 0; font-size: 1.6rem; color: var(--irr-text);">Saved Irrigation Plans</h3>
+      <button id="closeHistoryBtn" class="irr-btn irr-btn-danger" style="padding: 8px 16px;">Close</button>
+    </div>
+    <div id="historyList" style="display: flex; flex-direction: column; gap: 15px;"></div>
+    <div id="noHistory" style="text-align: center; padding: 40px; color: var(--irr-muted); display: none;">
+      No saved plans yet.
+    </div>
+  </div>
+</div> 
+
+<script>
+  // ---------- Utilities ----------
+  function getEl(id){return document.getElementById(id)}
+  const storage = window.localStorage;
+
+  // ---------- Module 1 ----------
+  function calcWater(){
+    const cropBase={Rice:7,Wheat:5,Maize:6,Soybean:5,Sugarcane:9,Vegetables:6.5};
+    const soilFactor={Sand:1.15,Loam:1.0,Clay:0.9};
+    const stageFactor={Early:0.85,Mid:1.1,Late:0.95};
+    
+    // Check elements exist to avoid errors if partial refactor
+    if(!getEl('cropSelect')) return;
+
+    const crop=getEl('cropSelect').value; const soil=getEl('soilSelect').value; const stage=getEl('stageSelect').value;
+    const area=Math.max(10,Number(getEl('areaInput').value||0)); 
+    const weekly=getEl('weeklyToggle') ? getEl('weeklyToggle').checked : false;
+    const base=cropBase[crop]||6; const mmPerDay=base*(soilFactor[soil]||1)*(stageFactor[stage]||1);
+    const mmNeed=+(mmPerDay* (weekly?7:1)).toFixed(1); const liters=+(mmNeed*area).toFixed(0);
+    getEl('waterResultLarge').innerText = `${mmNeed} mm ${weekly?'/week':'/day'} · ~${liters.toLocaleString()} L`;
+    const actionEl=getEl('waterAction');
+    if(mmPerDay>8) {
+        actionEl.innerText='High demand';
+        actionEl.style.backgroundColor = 'var(--irr-danger)';
+        actionEl.style.color = 'white';
+    } else if(mmPerDay>5) {
+        actionEl.innerText='Moderate';
+        actionEl.style.backgroundColor = 'var(--irr-warning)';
+        actionEl.style.color = 'white';
+    } else {
+        actionEl.innerText='Low';
+        actionEl.style.backgroundColor = 'var(--irr-safe)';
+        actionEl.style.color = 'white';
+    }
+  }
+
+  // ---------- Module 2 ----------
+  function classifySchedule(){
+    if(!getEl('moistureInput')) return;
+    const moisture=Number(getEl('moistureInput').value||0);
+    const demand=getEl('demandSelect').value; const hours=Number(getEl('historyInput').value||0);
+    let score=moisture; if(demand==='High') score-=10; if(demand==='Low') score+=5; if(hours>18) score-=5; if(hours<8) score+=5;
+    let label='Delay',note='Soil moisture moderate; recheck in 6 hours.';
+    if(score<30){
+        label='Irrigate';note='Low moisture. Apply light irrigation now.'
+        getEl('scheduleBadge').style.background = '#fee2e2';
+        getEl('scheduleBadge').style.color = '#dc2626';
+    } else if(score>55){
+        label='Skip';note='Plenty of moisture. Skip to save water.'
+        getEl('scheduleBadge').style.background = '#dcfce7';
+        getEl('scheduleBadge').style.color = '#16a34a';
+    } else {
+        getEl('scheduleBadge').style.background = '#fef3c7';
+        getEl('scheduleBadge').style.color = '#b45309';
+    }
+    getEl('scheduleBadge').innerText=label; getEl('scheduleNote').innerText=note;
+  }
+
+  // ---------- Module 3 (forecast) ----------
+  let lastForecast = null;
+  function computeForecast(){
+    if(!getEl('tsMoisture')) return;
+    const start=Number(getEl('tsMoisture').value||40); const et=Number(getEl('tsEt').value||5); const irr=Number(getEl('tsIrr').value||0);
+    const threshold=Number(getEl('threshold').value||30);
+    const points=[start]; let curr=start; let stressDay=null;
+    for(let d=1;d<=7;d++){
+      curr = Math.max(5, Math.min(100, curr - et + irr));
+      points.push(+curr.toFixed(1));
+      if(stressDay===null && curr<=threshold) stressDay=d;
+    }
+    lastForecast = {points, threshold, stressDay, et, irr, start};
+    drawForecast(lastForecast);
+    fillForecastTable(lastForecast);
+    updateStressEffects(stressDay);
+  }
+
+  function updateStressEffects(stressDay){
+    const chartEl = getEl('chartArea');
+    const stressDayEl = getEl('stressDay');
+    const summaryEl = getEl('forecastSummary');
+    
+    if(stressDay !== null){
+      // Add stress effects
+      chartEl.classList.add('stress-glow');
+      stressDayEl.classList.add('stress-pulse');
+      summaryEl.classList.add('stress-alert');
+    } else {
+      // Remove stress effects
+      chartEl.classList.remove('stress-glow');
+      stressDayEl.classList.remove('stress-pulse');
+      summaryEl.classList.remove('stress-alert');
+    }
+  }
+
+  function drawForecast({points,threshold,stressDay}){
+    const canvas=getEl('forecastCanvas'); 
+    if(!canvas) return;
+    const ctx=canvas.getContext('2d');
+    const DPR=window.devicePixelRatio||1; const W=canvas.parentElement.clientWidth; 
+	const H=260;
+    // Resize calc
+    canvas.width = W*DPR; canvas.height = H*DPR; canvas.style.width = W+'px'; canvas.style.height = H+'px'; ctx.scale(DPR,DPR);
+    
+    ctx.clearRect(0,0,W,H);
+    const pad=12; const max=Math.max(...points); const min=Math.min(...points);
+    
+    // threshold line (animated alpha)
+    const thrY = H - pad - ((threshold - min) / Math.max(1, max-min)) * (H - pad*2);
+    ctx.strokeStyle='rgba(220, 38, 38, 0.5)'; ctx.lineWidth=1.2; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(pad,thrY); ctx.lineTo(W-pad,thrY); ctx.stroke(); ctx.setLineDash([]);
+    
+    // compute points coords
+    const pts = points.map((v,i)=>({
+      x: pad + (i/(points.length-1))*(W-2*pad),
+      y: H - pad - ((v - min) / Math.max(1, max-min))*(H-2*pad),
+      v
+    }));
+    
+    // Line
+    ctx.beginPath();
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    pts.forEach((p,i)=>{
+        if(i===0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+
+    // Points
+    pts.forEach(p=>{
+        ctx.beginPath(); 
+        ctx.fillStyle='#fff'; 
+        ctx.arc(p.x,p.y,4,0,Math.PI*2); 
+        ctx.fill(); 
+        ctx.strokeStyle='#3b82f6'; 
+        ctx.lineWidth=2; 
+        ctx.stroke();
+    });
+
+    // overlay texts
+    getEl('trendShort').innerText = `7d: ${points[0]}% → ${points[points.length-1]}%`;
+    getEl('stressDay').innerText = stressDay?`Stress on day ${stressDay}`:'No stress in 7 days';
+    if(stressDay) getEl('stressDay').style.color = '#dc2626';
+    else getEl('stressDay').style.color = '#16a34a';
+  }
+
+  function fillForecastTable({points,threshold,stressDay}){
+    const t=getEl('forecastTable'); t.innerHTML='';
+    for(let i=0;i<points.length;i++){
+      const tr=document.createElement('tr'); 
+      const td1=document.createElement('td'); td1.innerText = i===0? 'Today' : 'Day '+i; 
+      const td2=document.createElement('td'); td2.innerText = points[i]+' %';
+      
+      // Apply risk visuals
+      if(points[i]<=threshold){
+        tr.className = 'tr-stress';
+      } else if(points[i]<=threshold+10){
+        tr.className = 'tr-warning';
+      } else {
+        tr.className = 'tr-safe';
+      }
+      
+      tr.appendChild(td1); tr.appendChild(td2); t.appendChild(tr);
+    }
+    const summary=getEl('forecastSummary'); const first=points[0], last=points[points.length-1];
+    let text=`Moisture will move from ${first}% to ${last}% over 7 days.`;
+    const sd = points.findIndex(v=>v<=threshold);
+    if(sd>0) text += ` Stress expected on Day ${sd}.`;
+    else text += ' No stress expected.';
+    summary.innerText = text;
+  }
+
+  // CSV download
+  if(getEl('downloadCsv')){
+    getEl('downloadCsv').addEventListener('click', function(){
+        if(!lastForecast){ alert('Compute forecast first'); return; }
+        const rows=[['Day','Moisture (%)']];
+        lastForecast.points.forEach((v,i)=> rows.push([i===0?'Today':`Day ${i}`, v]));
+        const csv = rows.map(r=>r.join(',')).join('');
+        const blob = new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob);
+        const a=document.createElement('a'); a.href=url; a.download='moisture_forecast_7day.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+  }
+
+  // ---------- Module 4 (Decision-based Irrigation Zones) ----------
+  const preview = getEl('previewCanvas'); 
+  let pctx = null;
+  if(preview) pctx = preview.getContext('2d'); 
+  let imgObj=null; let currentZones = null;
+  const plansStorageKey = 'irrigation_plans_v1';
+
+  // Low-res analysis for performance
+  const analysisWidth = 100;
+  const analysisHeight = 75;
+  let zoneMask = null; // Will hold the classification (0, 1, 2) for each pixel
+
+  function redrawPreview(){
+    if(!pctx) return;
+    pctx.clearRect(0,0,preview.width,preview.height);
+    if(imgObj){
+      const W=preview.width, H=preview.height; 
+      const ratio = Math.min(W/imgObj.width, H/imgObj.height);
+      const nw=imgObj.width*ratio, nh=imgObj.height*ratio; 
+      const ox=(W-nw)/2, oy=(H-nh)/2;
+      
+      // 1. Draw original image
+      pctx.drawImage(imgObj, ox, oy, nw, nh);
+      
+      // 2. Draw decision zones overlay if valid
+      if(currentZones && currentZones.length === 3 && zoneMask){
+        pctx.save();
+        
+        // Map zone indices to colors
+        const colors = [
+           'rgba(220, 38, 38, 0.5)',   // Index 0: Irrigate (Red)
+           'rgba(251, 191, 36, 0.5)',  // Index 1: Delay (Yellow)
+           'rgba(34, 197, 94, 0.4)'    // Index 2: Skip (Green)
+        ];
+
+        // The zones array usually comes sorted by the logic, 
+        // but our mask is strictly: 0=HighPriority, 1=MedPriority, 2=LowPriority logic.
+        // We match them by action name for correct coloring.
+        const actionToColor = {
+            'Irrigate': 'rgba(220, 38, 38, 0.5)', 
+            'Delay': 'rgba(251, 191, 36, 0.5)', 
+            'Skip': 'rgba(34, 197, 94, 0.4)'
+        };
+        
+        // Create an offscreen canvas to scale up the mask
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = analysisWidth;
+        maskCanvas.height = analysisHeight;
+        const mctx = maskCanvas.getContext('2d');
+        const imgData = mctx.createImageData(analysisWidth, analysisHeight);
+        
+        // Find which zone index maps to which action in currentZones
+        // currentZones is [ {action:'Irrigate'...}, {action:'Delay'...}, {action:'Skip'...} ]
+        // Our mask indices are: 0=Dry, 1=Mod, 2=Wet
+        // Logic below maps Dry->Irrigate, etc. so we can just use the colors directly if aligned.
+        
+        for (let i = 0; i < zoneMask.length; i++) {
+          const type = zoneMask[i]; // 0, 1, or 2
+          
+          let r=0, g=0, b=0, a=0;
+          if (type === 0) { // Dry/Stress -> Redish
+             r=220; g=38; b=38; a=100;
+          } else if (type === 1) { // Moderate -> Yellowish
+             r=251; g=191; b=36; a=100;
+          } else { // Wet/Healthy -> Greenish
+             r=34; g=197; b=94; a=90;
+          }
+           
+          const idx = i * 4;
+          imgData.data[idx] = r;
+          imgData.data[idx+1] = g;
+          imgData.data[idx+2] = b;
+          imgData.data[idx+3] = a; 
+        }
+        
+        mctx.putImageData(imgData, 0, 0);
+        
+        // Draw scaled up mask
+        // Turn off smoothing for "pixelated" structure look or keep it for smooth heatmap
+        pctx.imageSmoothingEnabled = false; 
+        pctx.drawImage(maskCanvas, ox, oy, nw, nh);
+        pctx.imageSmoothingEnabled = true;
+
+        pctx.restore();
+        getEl('previewDisclaimer').innerText = '⚠️ Zones detected from image structure (Lightness/Greenness)';
+        getEl('previewDisclaimer').style.display = 'block';
+      }
+    } else {
+      pctx.fillStyle='#f3f4f6'; pctx.fillRect(0,0,preview.width,preview.height);
+      pctx.fillStyle='#6b7280'; pctx.font='16px Arial'; pctx.textAlign='center';
+      pctx.textBaseline='middle';
+      pctx.fillText('No Image', preview.width/2, preview.height/2);
+    }
+  }
+
+  function computeDecisionZones(){
+    const area = Number(getEl('knownArea').value);
+    if(!area || area <= 0){ getEl('zoneInfo').innerText='Please enter a valid area (m²)'; return; }
+    if(!imgObj){ getEl('zoneInfo').innerText='Please upload a field image first'; return; }
+
+    const forecast = lastForecast;
+    
+    // 1. Analyze Image Structure (Internal Helper)
+    // Create offscreen canvas for pixel reading
+    const cvs = document.createElement('canvas');
+    cvs.width = analysisWidth;
+    cvs.height = analysisHeight;
+    const ctx = cvs.getContext('2d');
+    ctx.drawImage(imgObj, 0, 0, analysisWidth, analysisHeight);
+    
+    const idata = ctx.getImageData(0, 0, analysisWidth, analysisHeight);
+    const data = idata.data;
+    const totalPixels = analysisWidth * analysisHeight;
+    
+    // Buckets: 0=Dry/Stress, 1=Moderate, 2=Wet/Healthy
+    let counts = [0, 0, 0]; 
+    zoneMask = new Uint8Array(totalPixels);
+    
+    for(let i = 0; i < totalPixels; i++){
+        const r = data[i*4];
+        const g = data[i*4+1];
+        const b = data[i*4+2];
+        
+        // Simple HSL-like approximations
+        // Greenness: G > R and G > B
+        // Brightness: (R+G+B)/3
+        const avg = (r+g+b)/3;
+        const max = Math.max(r,g,b);
+        const min = Math.min(r,g,b);
+        const sat = (max - min) / (max || 1); // saturation approximation
+        
+        let type = 1; // Default moderate
+        
+        if (g > r + 10 && g > b + 10 && sat > 0.1) {
+            // Distinctly Green -> Healthy/Wet enough
+            // If it's very dark green, it's wet. If bright green, it's healthy.
+            type = 2; 
+        } else if (avg > 180) {
+            // Bright/Pale -> Likely dry soil or sand
+            type = 0; 
+        } else if (r > g + 20 && r > b) {
+            // Reddish/Brown -> Dry earth
+            type = 0;
+        } else if (avg < 50) {
+            // Very dark -> Shadow or Wet soil
+            type = 2;
+        } else {
+            // Grey/Neutral locals
+            type = 1;
+        }
+        
+        zoneMask[i] = type;
+        counts[type]++;
+    }
+    
+    // 2. Compute Distribution
+    const dryPct = Math.round((counts[0]/totalPixels)*100);
+    const wetPct = Math.round((counts[2]/totalPixels)*100);
+    const modPct = 100 - dryPct - wetPct; // remainder to avoid rounding errors
+    
+    // 3. Map to Decisions based on Forecast & Stress
+    // Logic:
+    // If Forecast Stress is High (soon), then 'Dry' zones need 'Irrigate' (High Priority).
+    // If Forecast is 'Safe', even 'Dry' zones might just be 'Delay'.
+    // 'Wet' zones are usually 'Skip' to save water.
+    
+    let stressFactor = 0; // 0=None, 1=Upcoming, 2=Urgent
+    if(forecast && forecast.stressDay !== null){
+        if(forecast.stressDay <= 2) stressFactor = 2;
+        else if(forecast.stressDay <= 5) stressFactor = 1;
+    }
+    
+    // Definition of the 3 zones for the UI
+    let z1, z2, z3;
+    
+    // ZONE [0]: The Dryest parts
+    // If urgent stress -> Irrigate Now (High)
+    // If mild stress -> Irrigate (Medium)
+    // If no stress -> Delay (Low)
+    if(stressFactor >= 1) {
+        z1 = { action: 'Irrigate', priority: stressFactor===2?'High':'Medium', reason: `Detected ${dryPct}% dry region + Forecast Stress` };
+    } else {
+        z1 = { action: 'Delay', priority: 'Medium', reason: `Detected ${dryPct}% dry but no immediate forecast stress` };
+    }
+    
+    // ZONE [1]: Moderate parts
+    // Usually Delay or Skip depending on stress
+    if(stressFactor === 2) {
+        z2 = { action: 'Delay', priority: 'Medium', reason: `Moderate moisture (${modPct}%) - monitor closely` };
+    } else {
+        z2 = { action: 'Skip', priority: 'Low', reason: `Moderate moisture (${modPct}%) - sufficient for now` };
+    }
+    
+    // ZONE [2]: Wet/Healthy parts
+    // Almost always Skip
+    z3 = { action: 'Skip', priority: 'Low', reason: `Detected ${wetPct}% healthy/wet vegetation - save water` };
+    
+    // Map areas
+    const z1Area = (area * dryPct / 100).toFixed(0);
+    const z2Area = (area * modPct / 100).toFixed(0);
+    const z3Area = (area * wetPct / 100).toFixed(0);
+    
+    currentZones = [
+      { ...z1, area: z1Area, pct: dryPct, note: '' },
+      { ...z2, area: z2Area, pct: modPct, note: '' },
+      { ...z3, area: z3Area, pct: wetPct, note: '' }
+    ];
+
+    // Water saved calculation (Area of Skip + Delay * DailyNeed)
+    // Re-extract daily need
+    let dailyWaterMm = 0;
+    const waterReqText = getEl('waterResultLarge').innerText;
+    const weeklyMatch = waterReqText.match(/([\d.]+)\s*mm\s*\/?(week|day)/i);
+    if(weeklyMatch){
+      dailyWaterMm = parseFloat(weeklyMatch[1]);
+      if(waterReqText.includes('/week')) dailyWaterMm = dailyWaterMm / 7;
+    }
+    
+    // Calculate saved
+    let savedArea = 0;
+    currentZones.forEach(z => {
+        if(z.action === 'Skip' || z.action === 'Delay') savedArea += Number(z.area);
+    });
+    
+    const waterSavedLiters = (savedArea * dailyWaterMm).toFixed(0);
+    getEl('waterSavedValue').innerText = `${Number(waterSavedLiters).toLocaleString()} L/day`;
+    getEl('waterSavedInfo').style.display = 'block';
+
+    fillZoneCards(currentZones);
+    redrawPreview();
+    getEl('zoneInfo').innerText = `Zones generated from image texture & color analysis`;
+  }
+
+  function fillZoneCards(zones){
+    const grid=getEl('zonesGrid'); grid.innerHTML='';
+    const priorityColors = {'High': '#dc2626', 'Medium': '#f59e0b', 'Low': '#10b981'};
+    
+    zones.forEach((zone, idx) => {
+      const div=document.createElement('div'); 
+      div.className='irr-zone-card';
+      div.style.borderLeft = `4px solid ${zone.action === 'Irrigate' ? '#dc2626' : zone.action === 'Delay' ? '#f59e0b' : '#10b981'}`;
+      div.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div style="font-weight: 700; font-size: 1.1rem; color: ${zone.action === 'Irrigate' ? '#dc2626' : zone.action === 'Delay' ? '#f59e0b' : '#10b981'};">${zone.action}</div>
+          <div style="background: ${priorityColors[zone.priority]}; color: white; padding: 2px 8px; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">${zone.priority}</div>
+        </div>
+        <div style="font-size: 1rem; font-weight: 600; margin-bottom: 6px;">${parseFloat(zone.area).toLocaleString()} m² (${zone.pct}%)</div>
+        <div class="irr-hint" style="margin-bottom: 10px;">${zone.reason}</div>
+        <div style="margin-top: 10px;">
+          <label class="irr-label" style="font-size:0.8rem">Override:</label>
+          <select data-zone="${idx}" class="zone-action irr-select" style="width:100%; padding: 6px;">
+            <option value="Irrigate" ${zone.action === 'Irrigate' ? 'selected' : ''}>Irrigate</option>
+            <option value="Delay" ${zone.action === 'Delay' ? 'selected' : ''}>Delay</option>
+            <option value="Skip" ${zone.action === 'Skip' ? 'selected' : ''}>Skip</option>
+          </select>
+        </div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function savePlan(){
+    if(!currentZones || !imgObj){ alert('Please generate zones first'); return; }
+    const area = Number(getEl('knownArea').value);
+    
+    const plan = {
+      id: Date.now(),
+      date: new Date().toISOString(),
+      imageRef: getEl('landUpload').files[0] ? getEl('landUpload').files[0].name : 'uploaded_image',
+      area: area,
+      zones: currentZones,
+      waterSaved: getEl('waterSavedValue').innerText
+    };
+
+    const plans = JSON.parse(storage.getItem(plansStorageKey) || '[]');
+    plans.unshift(plan); 
+    if(plans.length > 20) plans.pop(); 
+    storage.setItem(plansStorageKey, JSON.stringify(plans));
+    alert('Plan saved successfully!');
+  }
+
+  function loadHistory(){
+    const plans = JSON.parse(storage.getItem(plansStorageKey) || '[]');
+    const list = getEl('historyList');
+    const noHistory = getEl('noHistory');
+    list.innerHTML = '';
+
+    if(plans.length === 0){
+      noHistory.style.display = 'block';
+      return;
+    }
+    noHistory.style.display = 'none';
+
+    plans.forEach(plan => {
+      const date = new Date(plan.date);
+      // Format: 17/12/2025 13:06:05
+      const dateStr = date.toLocaleString('en-GB'); 
+
+      const zones = plan.zones || [];
+      const getZoneData = (action) => {
+        const z = zones.find(z => z.action === action);
+        if(!z) return { area: 0, pct: 0 };
+        return { area: Number(z.area), pct: z.pct };
+      };
+
+      const irr = getZoneData('Irrigate');
+      const del = getZoneData('Delay');
+      const skp = getZoneData('Skip');
+
+      const div = document.createElement('div');
+      div.className = 'history-card';
+      
+      div.innerHTML = `
+        <div class="history-header">
+           <div>
+             <div class="history-date">${dateStr}</div>
+             <div class="history-meta">Area: ${Number(plan.area).toLocaleString()} m² | ${plan.imageRef || 'No Image'}</div>
+           </div>
+           <button onclick="previewPlan(${plan.id})" class="history-btn-preview">Preview</button>
+        </div>
+
+        <div class="history-stats-grid">
+           <!-- Irrigate -->
+           <div class="history-stat-box box-irrigate">
+              <div class="stat-title">Irrigate</div>
+              <div class="stat-value">
+                ${irr.area.toLocaleString()} m² <span class="stat-percent">(${irr.pct}%)</span>
+              </div>
+           </div>
+           
+           <!-- Delay -->
+           <div class="history-stat-box box-delay">
+              <div class="stat-title">Delay</div>
+               <div class="stat-value">
+                ${del.area.toLocaleString()} m² <span class="stat-percent">(${del.pct}%)</span>
+              </div>
+           </div>
+
+           <!-- Skip -->
+           <div class="history-stat-box box-skip">
+              <div class="stat-title">Skip</div>
+               <div class="stat-value">
+                ${skp.area.toLocaleString()} m² <span class="stat-percent">(${skp.pct}%)</span>
+              </div>
+           </div>
+        </div>
+
+        <div class="water-saved-row">
+           <span>💧</span>
+           <span>Water Saved: ${plan.waterSaved.replace(' L/day', '').trim()} L/day</span>
+        </div>
+      `;
+      
+      list.appendChild(div);
+    });
+  }
+
+  function previewPlan(planId){
+    const plans = JSON.parse(storage.getItem(plansStorageKey) || '[]');
+    const plan = plans.find(p => p.id === planId);
+    if(!plan) return;
+
+    currentZones = plan.zones;
+    getEl('knownArea').value = plan.area;
+    getEl('waterSavedValue').innerText = plan.waterSaved;
+    getEl('waterSavedInfo').style.display = 'block';
+    fillZoneCards(currentZones);
+    getEl('zoneInfo').innerText = `Loaded plan from ${new Date(plan.date).toLocaleDateString()}`;
+    getEl('historyModal').style.display = 'none';
+    
+    if(imgObj) redrawPreview();
+  }
+
+  // Make previewPlan available globally
+  window.previewPlan = previewPlan;
+
+  // File upload
+  if(getEl('landUpload')){
+      getEl('landUpload').addEventListener('change',(e)=>{
+        const f=e.target.files[0]; 
+        if(!f) return; 
+        const img=new Image(); 
+        img.onload = ()=>{
+          imgObj=img; 
+          redrawPreview();
+          if(getEl('knownArea').value) computeDecisionZones();
+        }; 
+        img.src = URL.createObjectURL(f);
+      });
+  }
+
+  // Generate zones button
+  if(getEl('generateZonesBtn')) getEl('generateZonesBtn').addEventListener('click', computeDecisionZones);
+
+  // Save and history buttons
+  if(getEl('savePlanBtn')) getEl('savePlanBtn').addEventListener('click', savePlan);
+  if(getEl('viewHistoryBtn')) getEl('viewHistoryBtn').addEventListener('click', ()=>{
+    loadHistory();
+    getEl('historyModal').style.display = 'flex';
+  });
+  if(getEl('closeHistoryBtn')) getEl('closeHistoryBtn').addEventListener('click', ()=>{
+    getEl('historyModal').style.display = 'none';
+  });
+
+  // Beginner mode
+  if(getEl('beginnerToggle')){
+      getEl('beginnerToggle').addEventListener('change', (e)=>{ 
+        const on=e.target.checked; 
+        getEl('beginnerBanner').style.display = on? 'block':'none'; 
+        if(on){ getEl('forecastTable').style.display='none'; getEl('forecastSummary').style.display='block'; } else { getEl('forecastTable').style.display='table'; }
+      });
+  }
+
+  // Events
+  if(getEl('calcWaterBtn')) getEl('calcWaterBtn').addEventListener('click', calcWater);
+  if(getEl('weeklyToggle')) getEl('weeklyToggle').addEventListener('change', calcWater);
+  if(getEl('scheduleBtn')) getEl('scheduleBtn').addEventListener('click', classifySchedule);
+  
+  ['tsMoisture','tsEt','tsIrr','threshold'].forEach(id=>{
+      if(getEl(id)) getEl(id).addEventListener('input', computeForecast);
+  });
+
+  // Init
+  window.addEventListener('load', ()=>{
+     setTimeout(()=>{
+        if(getEl('calcWaterBtn')) calcWater(); 
+        if(getEl('scheduleBtn')) classifySchedule(); 
+        if(getEl('tsMoisture')) computeForecast();
+     }, 100);
+  });
+
+</script>
+
+{% endblock %}

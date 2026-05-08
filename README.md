@@ -38,6 +38,8 @@ The project is architected with a focus on modularity and security:
    ```bash
    python app.py
    ```
+4. Download --Fontawesome package and world.geojson package
+  
 This project demonstrates expertise in:
 - Full-stack AI/ML integration.
 - Secure environment management.
